@@ -8,9 +8,9 @@ Mentor de aprendizaje con IA para un curso de referencia de **SQL básico**. La 
 | -- | -- | -- |
 | CAT-5 | F0 · Fundamentos, alcance y despliegue base | In Review |
 | CAT-11 | Repo, protección de `main`, plantilla de PR | In Progress |
-| CAT-12 | CI: lint, tipos, tests y build | In Review |
+| CAT-12 | CI: lint, tipos, tests y build | Todo |
 | CAT-13 | Entorno staging | Todo |
-| CAT-14 | Esqueleto del back | In Progress |
+| CAT-14 | Esqueleto del back | Todo |
 | CAT-15 | Esquema de DB, migraciones y seeds | Todo |
 | CAT-16 | Esqueleto del front | In Progress — stack abierto a decisión del compañero |
 | CAT-17 | Curso de referencia (SQL básico) | Todo |
