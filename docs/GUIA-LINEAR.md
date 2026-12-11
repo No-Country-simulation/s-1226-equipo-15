@@ -154,7 +154,35 @@ jd3285201/cat-15-esquema-inicial-de-db-migraciones-y-seeds
 | Datos reales de estudiantes o secretos en el repo | Datos sintéticos y variables de entorno |
 | Dejar una tarea en *In Review* semanas | Pedir revisión y recordar en el daily |
 
-## 5. Enlaces útiles
+## 5. El equipo y quién hace qué
+
+Somos **5 personas + el usuario "Linear"** (es el bot/asistente del workspace, no una persona: no se le asignan tareas).
+
+| Persona | Rol | Zona | Se encarga de | Tareas F0 |
+| -- | -- | -- | -- | -- |
+| José de Jesús Arias Durán | BI Analyst · Junior | México | Datos, contenido y despliegue | CAT-17 (curso SQL), CAT-13 (staging) |
+| Lazaro Gomez Vitolo | AI Engineer · Junior | Argentina | Backend e infraestructura | CAT-14 (back), CAT-12 (CI) |
+| José Cardozo Vera | Data Scientist · Junior | Argentina | IA y definición de alcance | CAT-18 (spike de LLM), CAT-19 (alcance) |
+| Valery Arauco | Full Stack · Junior | Bolivia | Front y base de datos | CAT-16 (front), CAT-15 (DB) |
+| Jose Morales (tú) | AI Engineer · Junior | Colombia | Fundamentos y coordinación | CAT-11 (repo y base) |
+| Linear (bot) | Asistente del workspace | — | Automatizaciones | Ninguna |
+
+> Estamos en zonas horarias distintas (México, Argentina, Bolivia y Colombia), así que trabajamos **en asíncrono por defecto**. Si necesitas una respuesta rápida, menciona a la persona en un comentario del issue.
+
+### A quién pedirle la revisión
+
+La revisión la hace **otra persona**, no quien escribió el código:
+
+| Si tu tarea es de… | Pídele revisión a… |
+| -- | -- |
+| Back o CI (Lazaro) | Jose Morales o Valery |
+| Front o DB (Valery) | Lazaro o Jose Morales |
+| IA o alcance (José Cardozo / José Arias) | Jose Morales o Lazaro |
+| Fundamentos / repo (Jose Morales) | Lazaro o cualquier compañero |
+
+**Regla:** nadie aprueba su propio PR. Si la persona que normalmente revisa está ocupada, busca otra y comentalo en el PR.
+
+## 6. Enlaces útiles
 
 - Repo: https://github.com/No-Country-simulation/s-1226-equipo-15
 - Documentación base: `docs/README.md` en el repo
