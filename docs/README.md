@@ -2,6 +2,7 @@
 
 | Documento | Para qué sirve |
 | -- | -- |
+| `GUIA-LINEAR.md` | **Empieza aquí**: qué significa `CAT-xx`/`FX`, estados y pasos de tomar una tarea a completarla |
 | `arquitectura.md` | Arquitectura, stack propuesto, modelo de datos, contrato de API y módulos de IA |
 | `decisiones.md` | Registro único de decisiones cerradas y abiertas |
 | `alcance.md` | Alcance de F0 y respuestas provisionales al mentor |
