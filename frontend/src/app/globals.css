@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design Tokens — IA-LEARNING-MENTOR-DS (Figma node 23:172)
+ * Sin modo oscuro. Valores mapeados a variables semánticas de shadcn/ui.
+ */
+
+:root {
+  /* Colores de marca y texto (Figma) */
+  --brand-lavender: #817ae0;
+  --brand-violet: #7e79c1;
+  --brand-lavender-accessible: #5e56b6;
+  --brand-lavender-soft: #eceafe;
+  --brand-orange: #fba720;
+
+  --text-primary: #121217;
+  --text-secondary: #636370;
+
+  /* Superficies y bordes (Figma) */
+  --surface-card: #ffffff;
+  --surface-page: #f6f5fa;
+  --surface-subtle: #f5f4fc;
+  --border-default: #e6e5ed;
+
+  /* Estados semánticos (Figma) */
+  --status-good: #35a47a;
+  --status-good-bg: #e9f6ef;
+  --status-good-text: #236b4a;
+
+  --status-medium: #d99611;
+  --status-medium-bg: #fff4da;
+  --status-medium-text: #754f00;
+
+  --status-support: #d45c59;
+  --status-support-bg: #fcebea;
+  --status-support-text: #9b3433;
+
+  /* Escala de espaciado base (Figma: 4 · 8 · 12 · 16 · 24 · 32 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Radios de geometría (Figma) */
+  --radius-control-sm: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-focus: 0.5625rem;
+  --radius-button: 0.625rem;
+  --radius-message: 0.75rem;
+  --radius-card: 0.875rem;
+  --radius-pill: 9999px;
+
+  /* Mapeo a variables semánticas de shadcn/ui */
+  --background: var(--surface-page);
+  --foreground: var(--text-primary);
+  --card: var(--surface-card);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand-lavender-accessible);
+  --primary-foreground: var(--surface-card);
+  --secondary: var(--brand-lavender-soft);
+  --secondary-foreground: var(--brand-lavender-accessible);
+  --muted: var(--surface-subtle);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--brand-lavender-soft);
+  --accent-foreground: var(--brand-lavender-accessible);
+  --destructive: var(--status-support);
+  --destructive-foreground: var(--surface-card);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--brand-lavender-accessible);
+  --radius: var(--radius-field);
+
+  /* Gráficos y Sidebar */
+  --chart-1: var(--brand-lavender);
+  --chart-2: var(--status-good);
+  --chart-3: var(--brand-orange);
+  --chart-4: var(--brand-violet);
+  --chart-5: var(--status-medium);
+
+  --sidebar: var(--surface-card);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--brand-lavender-accessible);
+  --sidebar-primary-foreground: var(--surface-card);
+  --sidebar-accent: var(--brand-lavender-soft);
+  --sidebar-accent-foreground: var(--brand-lavender-accessible);
+  --sidebar-border: var(--border-default);
+  --sidebar-ring: var(--brand-lavender-accessible);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand-lavender: var(--brand-lavender);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-lavender-accessible: var(--brand-lavender-accessible);
+  --color-brand-lavender-soft: var(--brand-lavender-soft);
+  --color-brand-orange: var(--brand-orange);
+
+  --color-surface-card: var(--surface-card);
+  --color-surface-page: var(--surface-page);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+
+  --color-status-good: var(--status-good);
+  --color-status-good-bg: var(--status-good-bg);
+  --color-status-good-text: var(--status-good-text);
+  --color-status-medium: var(--status-medium);
+  --color-status-medium-bg: var(--status-medium-bg);
+  --color-status-medium-text: var(--status-medium-text);
+  --color-status-support: var(--status-support);
+  --color-status-support-bg: var(--status-support-bg);
+  --color-status-support-text: var(--status-support-text);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-albert-sans), system-ui, sans-serif;
+  --font-heading: var(--font-poppins), system-ui, sans-serif;
+
+  --radius-sm: var(--radius-control-sm);
+  --radius-md: var(--radius-field);
+  --radius-lg: var(--radius-button);
+  --radius-xl: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+}
