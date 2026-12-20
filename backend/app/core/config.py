@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     rate_limit_window_seconds: float = 60.0
     redis_url: str = "redis://localhost:6379/0"
     rate_limit_redis_prefix: str = "rl:api-key:"
+    topics_default_limit: int = 20
+    topics_max_limit: int = 100
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -63,6 +65,8 @@ class Settings(BaseSettings):
             raise ValueError("redis_url no puede estar vacía")
         if not self.rate_limit_redis_prefix:
             raise ValueError("rate_limit_redis_prefix no puede estar vacía")
+        if not (1 <= self.topics_default_limit <= self.topics_max_limit <= 500):
+            raise ValueError("topics_default_limit/topics_max_limit inválidos")
         return self
 
 

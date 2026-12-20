@@ -8,14 +8,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.controllers.api_keys import ApiKeyController
 from app.controllers.health import HealthController
+from app.controllers.profile import ProfileController
 from app.core.config import Settings
 from app.core.rate_limit import RedisRateLimiter
 from app.core.security import extract_bearer_token
+from app.repositories.attempts import AttemptRepository
 from app.repositories.auth import ApiKeyRepository, StudentRepository
 from app.repositories.health import HealthRepository
+from app.repositories.mastery import MasteryRepository
+from app.repositories.study_sessions import StudySessionRepository
+from app.repositories.topics import CourseRepository, TopicRepository
 from app.schemas.auth import ApiKeyPrincipal, Principal
 from app.services.auth import AuthService
 from app.services.health import HealthService
+from app.services.profile import ProfileService
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -47,6 +53,10 @@ def get_health_controller(
     settings: SettingsDep,
 ) -> HealthController:
     return HealthController(service, settings)
+
+
+def get_mastery_repository(session: SessionDep) -> MasteryRepository:
+    return MasteryRepository(session)
 
 
 def get_api_key_repository(session: SessionDep) -> ApiKeyRepository:
@@ -95,7 +105,40 @@ def get_api_key_controller(
     return ApiKeyController(service)
 
 
+def get_attempt_repository(session: SessionDep) -> AttemptRepository:
+    return AttemptRepository(session)
+
+
+def get_course_repository(session: SessionDep) -> CourseRepository:
+    return CourseRepository(session)
+
+
+def get_topic_repository(session: SessionDep) -> TopicRepository:
+    return TopicRepository(session)
+
+
+def get_study_session_repository(session: SessionDep) -> StudySessionRepository:
+    return StudySessionRepository(session)
+
+
+def get_profile_service(
+    mastery: Annotated[MasteryRepository, Depends(get_mastery_repository)],
+    attempts: Annotated[AttemptRepository, Depends(get_attempt_repository)],
+    activity: Annotated[StudySessionRepository, Depends(get_study_session_repository)],
+    courses: Annotated[CourseRepository, Depends(get_course_repository)],
+    topics: Annotated[TopicRepository, Depends(get_topic_repository)],
+) -> ProfileService:
+    return ProfileService(mastery, attempts, activity, courses, topics)
+
+
+def get_profile_controller(
+    service: Annotated[ProfileService, Depends(get_profile_service)],
+) -> ProfileController:
+    return ProfileController(service)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 PrincipalDep = Annotated[Principal, Depends(get_current_principal)]
+ProfileControllerDep = Annotated[ProfileController, Depends(get_profile_controller)]
 AdminPrincipalDep = Annotated[ApiKeyPrincipal, Depends(get_admin_principal)]
 ApiKeyControllerDep = Annotated[ApiKeyController, Depends(get_api_key_controller)]
