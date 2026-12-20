@@ -1,0 +1,333 @@
+// Modelo de datos — AI Learning Mentor / "Aula Lumen"
+//
+// Validado contra Figma (3 páginas del archivo IA-LEARNING-MENTOR-DS):
+//   - Dashboard de maestros: panel, estudiantes y registro, seguimiento,
+//     recursos, temario.
+//   - Experiencia del estudiante: inicio, tutor IA, progreso/perfil, estudiar.
+//   - LandingPage.
+//
+// Estado: CERRADO en S1. Decisiones D10-D18 en docs/decisiones.md.
+// El contenido del diseño (Ciencias, 2º A) es ilustrativo: D1 (SQL básico)
+// sigue vigente. Para la próxima pasada: entidad de evaluación y asistencia
+// (ver notas finales).
+
+// ---------------------------------------------------------------------------
+// Identidad y multitenancy
+// ---------------------------------------------------------------------------
+
+Table institutions {
+  id uuid [pk]
+  name varchar(200) [not null]
+  created_at timestamp [not null, default: `now()`]
+}
+
+// D7: clave de API por institución. El id de estudiante viaja en cada request;
+// el servidor debe verificar que ese estudiante pertenece a la institución
+// dueña de la clave. La clave en claro NUNCA se guarda aquí.
+Table institution_api_keys {
+  id uuid [pk]
+  institution_id uuid [not null]
+  key_prefix varchar(12) [not null]
+  key_hash varchar(64) [not null]
+  active boolean [not null, default: true]
+  created_at timestamp [not null, default: `now()`]
+}
+
+// ---------------------------------------------------------------------------
+// Roles (D7 revisitado: el rol deja de ser una columna, cada rol es su tabla)
+// ---------------------------------------------------------------------------
+
+// NUEVO. Figma: columna GRUPO ("2º A", "2º B"), "Mi grupo · 2º A" y
+// "Asignar a grupo". Se mantiene separado de courses:
+//   "Ciencias · 2º A" = courses.title + groups.name
+// Cerrado (D11): tabla propia + FK en students; no varchar libre, no courses.
+Table groups {
+  id uuid [pk]
+  institution_id uuid [not null]
+  name varchar(50) [not null]
+  created_at timestamp [not null, default: `now()`]
+
+  Indexes {
+    (institution_id, name) [unique]
+  }
+}
+
+Table students {
+  id uuid [pk]
+  institution_id uuid [not null]
+  group_id uuid                            // NUEVO: GRUPO / "Mi grupo"
+  student_code varchar(50) [not null]      // D7: id de estudiante en la API
+  name varchar(200) [not null]             // Figma: "Nombre completo"
+  email varchar(320) [not null]            // Figma: "Correo de contacto"
+  initial_goal text                         // NUEVO: "Objetivo inicial" del alta
+  consent_given_at timestamp                // NUEVO: "Tengo autorización para registrar"
+  created_at timestamp [not null, default: `now()`]
+
+  // El email se repite entre instituciones: uniqueness debe ser por tenant.
+  Indexes {
+    (institution_id, student_code) [unique]
+    (institution_id, email) [unique]
+  }
+}
+
+Table teachers {
+  id uuid [pk]
+  institution_id uuid [not null]
+  name varchar(200) [not null]             // Figma: "Laura Méndez"
+  email varchar(320) [not null]
+  title varchar(80)                        // Figma: "Maestra"
+  department varchar(120)                  // Figma: "Ciencias"
+  bio text
+  created_at timestamp [not null, default: `now()`]
+
+  Indexes {
+    (institution_id, email) [unique]
+  }
+}
+
+// NUEVO. Figma: "Notas del docente" (fecha + autor), "Observación: ..." en el
+// perfil y los botones "Añadir nota" / "Añadir observación".
+// "Última revisión: 12 feb 2025" se deriva de max(created_at), no se guarda.
+// Cerrado (D13): tabla propia; no se reutiliza study_plan_items.reason.
+Table teacher_notes {
+  id uuid [pk]
+  student_id uuid [not null]
+  teacher_id uuid [not null]
+  body text [not null]
+  created_at timestamp [not null, default: `now()`]
+}
+
+// ---------------------------------------------------------------------------
+// Curso y contenido
+// ---------------------------------------------------------------------------
+
+// NUEVO (D16). Figma "Recursos de aprendizaje": subida PDF/DOCX/presentación
+// (hasta 25 MB), título, tema, "Asignar a grupo" y "Visible para estudiantes".
+// El archivo vive en object storage; aquí se registra su ciclo de ingestión.
+// El tutor solo recupera chunks de recursos en status = 'ready' y visibles.
+Table resources {
+  id uuid [pk]
+  institution_id uuid [not null]
+  teacher_id uuid [not null]
+  topic_id uuid [not null]
+  group_id uuid                            // "Asignar a grupo"
+  title varchar(200) [not null]
+  kind varchar(20) [not null]              // study | exam
+  file_name varchar(255) [not null]
+  file_type varchar(20) [not null]         // pdf | docx | pptx
+  size_bytes bigint [not null]
+  storage_uri text [not null]
+  objective text                           // instrucción breve de Figma
+  visible_to_students boolean [not null, default: false]
+  status varchar(20) [not null, default: 'uploaded'] // uploaded|parsing|embedding|ready|failed
+  chunk_count integer [not null, default: 0]
+  error_message text
+  created_at timestamp [not null, default: `now()`]
+  updated_at timestamp [not null, default: `now()`]
+}
+
+Table courses {
+  id uuid [pk]
+  institution_id uuid [not null]
+  teacher_id uuid [not null]
+  title varchar(200) [not null]
+  description text [not null]
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table enrollments {
+  student_id uuid [pk, not null]
+  course_id uuid [pk, not null]
+  enrolled_at timestamp [not null, default: `now()`]
+}
+
+Table topics {
+  id uuid [pk]
+  course_id uuid [not null]
+  parent_topic_id uuid                     // Unidades (Unidad 1..4) -> temas
+  title varchar(200) [not null]
+  objective text                           // NUEVO: "Objetivo del temario docente"
+  position integer [not null]
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table content_chunks {
+  id uuid [pk]
+  topic_id uuid [not null]
+  resource_id uuid                         // NUEVO (D16): origen del chunk
+  text text [not null]
+  embedding vector(1536)                   // D5 abierta: acoplado al proveedor
+  source_ref varchar(500)
+  created_at timestamp [not null, default: `now()`]
+}
+
+// ---------------------------------------------------------------------------
+// Tutoría
+// ---------------------------------------------------------------------------
+
+Table sessions {
+  id uuid [pk]
+  student_id uuid [not null]
+  course_id uuid [not null]
+  topic_id uuid                            // NUEVO: Figma "TEMA ASIGNADO"
+  started_at timestamp [not null, default: `now()`]
+  ended_at timestamp
+  // D17: active -> ended | expired. closed con end_reason:
+  //   user_finished | inactivity | limit_reached | error
+  status varchar(20) [not null, default: 'active']
+  end_reason varchar(30)
+  last_activity_at timestamp [not null, default: `now()`]
+
+  // Regla de negocio (no expresable en DBML): una sola sesion 'active' por
+  // (student_id, course_id, topic_id). mastery se actualiza al cerrar con
+  // al menos un attempts, no a mitad de la sesion.
+}
+
+Table messages {
+  id uuid [pk]
+  session_id uuid [not null]
+  role varchar(20) [not null] // user/assistant (rol del mensaje, no de la cuenta)
+  content text [not null]
+  created_at timestamp [not null, default: `now()`]
+}
+
+// ---------------------------------------------------------------------------
+// Evaluación y dominio
+// ---------------------------------------------------------------------------
+
+Table rubrics {
+  id uuid [pk]
+  criteria jsonb [not null]
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table questions {
+  id uuid [pk]
+  topic_id uuid [not null]
+  rubric_id uuid [not null]
+  type varchar(30) [not null]
+  prompt text [not null]
+  difficulty varchar(20)
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table attempts {
+  id uuid [pk]
+  student_id uuid [not null]
+  question_id uuid [not null]
+  session_id uuid [not null]
+  answer text [not null]
+  score numeric(5,2) [not null] // Cerrado (D14): escala 0-10, igual que Figma
+  feedback text
+  rubric_result jsonb [not null]
+  // D18: revision humana -> "2 por revisar" de Figma y acuerdo con el humano.
+  status varchar(20) [not null, default: 'pending'] // pending | reviewed
+  reviewed_by uuid
+  reviewed_score numeric(5,2)
+  reviewed_at timestamp
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table mastery {
+  student_id uuid [pk, not null]
+  topic_id uuid [not null]
+  level numeric(5,4) [not null, default: 0] // 0-1 = attempts.score / 10 (D14)
+  attempts_count integer [not null, default: 0]
+  updated_at timestamp [not null, default: `now()`]
+}
+
+Table study_plan_items {
+  id uuid [pk]
+  student_id uuid [not null]
+  topic_id uuid [not null]
+  reason text [not null]
+  status varchar(20) [not null, default: 'pending']
+  position integer                         // NUEVO: "Acuerdo 01/02/03"
+  due_date timestamp                       // NUEVO: "antes del viernes" / "28 feb"
+  created_at timestamp [not null, default: `now()`]
+}
+
+// D18: una fila por llamada al modelo. Sin esto no se pueden medir las
+// metricas de docs/process/uso-responsable-de-ia.md (fidelidad, fuga,
+// latencia p95, costo) ni reproducir una correccion.
+Table ai_runs {
+  id uuid [pk]
+  session_id uuid [not null]
+  message_id uuid                          // respuesta del tutor
+  attempt_id uuid                          // correccion del evaluador
+  study_plan_item_id uuid                  // sugerencia del planificador
+  kind varchar(20) [not null]              // tutor | evaluator | planner
+  model varchar(80) [not null]
+  prompt_version varchar(40) [not null]
+  retrieved_chunk_ids jsonb
+  cited_chunk_ids jsonb
+  tokens_in integer
+  tokens_out integer
+  latency_ms integer
+  cost_usd numeric(10,6)
+  guardrail_flags jsonb
+  created_at timestamp [not null, default: `now()`]
+}
+
+// ---------------------------------------------------------------------------
+// Relaciones
+// ---------------------------------------------------------------------------
+
+Ref: institutions.id > institution_api_keys.institution_id
+Ref: institutions.id > groups.institution_id
+Ref: institutions.id > students.institution_id
+Ref: groups.id > students.group_id
+Ref: institutions.id > teachers.institution_id
+Ref: institutions.id > courses.institution_id
+Ref: teachers.id > courses.teacher_id
+Ref: students.id > enrollments.student_id
+Ref: courses.id > enrollments.course_id
+Ref: courses.id > topics.course_id
+Ref: topics.id > topics.parent_topic_id
+Ref: topics.id > content_chunks.topic_id
+Ref: students.id > sessions.student_id
+Ref: courses.id > sessions.course_id
+Ref: topics.id > sessions.topic_id
+Ref: sessions.id > messages.session_id
+Ref: students.id > teacher_notes.student_id
+Ref: teachers.id > teacher_notes.teacher_id
+Ref: students.id > attempts.student_id
+Ref: questions.id > attempts.question_id
+Ref: sessions.id > attempts.session_id
+Ref: rubrics.id > questions.rubric_id
+Ref: topics.id > questions.topic_id
+Ref: students.id > mastery.student_id
+Ref: topics.id > mastery.topic_id
+Ref: students.id > study_plan_items.student_id
+Ref: topics.id > study_plan_items.topic_id
+
+Ref: institutions.id > resources.institution_id
+Ref: teachers.id > resources.teacher_id
+Ref: topics.id > resources.topic_id
+Ref: groups.id > resources.group_id
+Ref: resources.id > content_chunks.resource_id
+Ref: sessions.id > ai_runs.session_id
+Ref: messages.id > ai_runs.message_id
+Ref: attempts.id > ai_runs.attempt_id
+Ref: study_plan_items.id > ai_runs.study_plan_item_id
+Ref: teachers.id > attempts.reviewed_by
+
+// ---------------------------------------------------------------------------
+// Derivados (NO columnas) — reglas acordadas con Figma
+// ---------------------------------------------------------------------------
+// PROMEDIO / "Rendimiento medio" / NIVEL / distribución de niveles:
+//   calcular desde attempts (o mastery). Fija la pantalla 2 de maestros:
+//   Bueno >= 8, Medio 6-7.9, Bajo < 6.
+// "Estudiantes activos" y "+4 este mes": contar sessions por periodo.
+// "Última revisión": max(teacher_notes.created_at).
+// "Racha de estudio" (4 días): derivar de sessions.
+// ASISTENCIA (92%): no hay fuente en el modelo. Propuesta: fuera del MVP
+//   (dato sintético en la demo). PENDIENTE de confirmación.
+// Duración de sesion = ended_at - started_at ("Tutor IA · 8 min").
+// Limites de producto (docs/process/uso-responsable-de-ia.md): fidelidad al
+//   material >= 90%, fuga <= 5%, acuerdo con humano >= 80%, latencia p95 <= 5s,
+//   costo por sesion registrado, prompts versionados con evals.
+// Limites tecnicos: archivo <= 25 MB; sin response libre si no hay chunks
+//   relevantes; timeout de inactividad y maximo de mensajes por sesion.
+// Pendiente: entidad de evaluacion (nota/fecha/estado por examen, hoy
+//   attempts es por pregunta).
