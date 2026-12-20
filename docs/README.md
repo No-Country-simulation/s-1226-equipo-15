@@ -13,5 +13,6 @@
 | `recuperacion.md` | Esquema vectorial, recuperación top-k y sesiones (CAT-20) |
 | `mastery.md` | Tabla de dominio por tema, escala 0–1 y seeds (CAT-26) |
 | `dominio.md` | Cálculo del nivel, parámetros y errores recurrentes (CAT-27) |
+| `perfil.md` | Servicio de perfil, temario, aislamiento y tabla attempts (CAT-28) |
 
 Los documentos de tareas específicas (esquema de DB, CI, staging, spike de IA) se agregan en sus respectivas ramas cuando cada persona los implemente.
