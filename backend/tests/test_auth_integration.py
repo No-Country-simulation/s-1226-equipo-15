@@ -1,17 +1,16 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
 import pytest_asyncio
+from conftest import MIGRATIONS, sql_statements
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.core.config import Settings
 from app.core.errors import (
     ForbiddenError,
     NotFoundError,
@@ -20,22 +19,13 @@ from app.core.errors import (
 )
 from app.core.rate_limit import RedisRateLimiter
 from app.core.security import GeneratedApiKey, generate_api_key
-from app.db.session import create_engine, create_session_factory
 from app.repositories.auth import ApiKeyRepository, StudentRepository
 from app.services.auth import AuthService
 
-MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 INST_A = UUID("a0000000-0000-0000-0000-000000000001")
 INST_B = UUID("b0000000-0000-0000-0000-000000000002")
 STUD_A = UUID("a0000000-0000-0000-0000-000000000011")
 STUD_B = UUID("b0000000-0000-0000-0000-000000000012")
-
-
-def _statements(sql: str) -> list[str]:
-    without_comments = "\n".join(
-        line for line in sql.splitlines() if not line.strip().startswith("--")
-    )
-    return [part.strip() for part in without_comments.split(";") if part.strip()]
 
 
 async def _seed_student(
@@ -69,44 +59,6 @@ async def _issue_key(
     await repo.create(institution_id, generated.key_prefix, generated.key_hash)
     await session.commit()
     return generated
-
-
-@pytest_asyncio.fixture
-async def db_engine() -> AsyncEngine:
-    settings = Settings(
-        database_url=os.environ.get(
-            "DATABASE_URL", "postgresql://test:test@localhost:5432/test"
-        )
-    )
-    engine = create_engine(settings)
-    try:
-        async with engine.begin() as conn:
-            await conn.execute(text("SELECT 1"))
-    except Exception:  # noqa: BLE001 - cualquier error de conexión => skip
-        await engine.dispose()
-        pytest.skip("Postgres no disponible: se omiten tests de integración")
-    for statement in _statements(
-        (MIGRATIONS / "0001_auth_up.sql").read_text(encoding="utf-8")
-    ):
-        async with engine.begin() as conn:
-            await conn.execute(text(statement))
-    yield engine
-    for statement in _statements(
-        (MIGRATIONS / "0001_auth_down.sql").read_text(encoding="utf-8")
-    ):
-        async with engine.begin() as conn:
-            await conn.execute(text(statement))
-    await engine.dispose()
-
-
-@pytest_asyncio.fixture
-async def db_session(db_engine: AsyncEngine) -> AsyncSession:
-    async with create_session_factory(db_engine)() as session:
-        await session.execute(
-            text("TRUNCATE TABLE institution_api_keys, students, institutions CASCADE")
-        )
-        await session.commit()
-        yield session
 
 
 @pytest_asyncio.fixture
@@ -244,8 +196,10 @@ async def test_admin_cannot_touch_other_institution(db_session, redis_client) ->
 @pytest.mark.asyncio
 async def test_migration_up_and_down_is_reversible(db_engine: AsyncEngine) -> None:
     schema = "cat39_" + uuid4().hex[:8]
-    up = _statements((MIGRATIONS / "0001_auth_up.sql").read_text(encoding="utf-8"))
-    down = _statements((MIGRATIONS / "0001_auth_down.sql").read_text(encoding="utf-8"))
+    up = sql_statements((MIGRATIONS / "0001_auth_up.sql").read_text(encoding="utf-8"))
+    down = sql_statements(
+        (MIGRATIONS / "0001_auth_down.sql").read_text(encoding="utf-8")
+    )
 
     async with db_engine.begin() as conn:
         await conn.execute(text(f"CREATE SCHEMA {schema}"))

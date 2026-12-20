@@ -1,15 +1,21 @@
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
+import pytest_asyncio
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.api.deps import get_auth_service
 from app.core.config import Settings
 from app.core.rate_limit import RateLimitResult
 from app.core.security import generate_api_key
+from app.db.session import create_engine, create_session_factory
 from app.main import create_app
 from app.schemas.auth import ApiKeyRecord
 from app.services.auth import AuthService
@@ -18,6 +24,57 @@ INSTITUTION_ID = UUID("11111111-1111-1111-1111-111111111111")
 OTHER_INSTITUTION_ID = UUID("22222222-2222-2222-2222-222222222222")
 STUDENT_ID = UUID("33333333-3333-3333-3333-333333333333")
 OTHER_STUDENT_ID = UUID("44444444-4444-4444-4444-444444444444")
+MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
+
+
+def sql_statements(sql: str) -> list[str]:
+    without_comments = "\n".join(
+        line for line in sql.splitlines() if not line.strip().startswith("--")
+    )
+    return [part.strip() for part in without_comments.split(";") if part.strip()]
+
+
+@pytest_asyncio.fixture
+async def db_engine() -> AsyncEngine:
+    settings = Settings(
+        database_url=os.environ.get(
+            "DATABASE_URL", "postgresql://test:test@localhost:5432/test"
+        )
+    )
+    engine = create_engine(settings)
+    try:
+        async with engine.begin() as conn:
+            await conn.execute(text("SELECT 1"))
+    except Exception:  # noqa: BLE001 - cualquier error de conexión => skip
+        await engine.dispose()
+        pytest.skip("Postgres no disponible: se omiten tests de integración")
+    for name in ("0001_auth_up.sql", "0002_rag_up.sql"):
+        for statement in sql_statements(
+            (MIGRATIONS / name).read_text(encoding="utf-8")
+        ):
+            async with engine.begin() as conn:
+                await conn.execute(text(statement))
+    yield engine
+    for name in ("0002_rag_down.sql", "0001_auth_down.sql"):
+        for statement in sql_statements(
+            (MIGRATIONS / name).read_text(encoding="utf-8")
+        ):
+            async with engine.begin() as conn:
+                await conn.execute(text(statement))
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def db_session(db_engine: AsyncEngine) -> AsyncSession:
+    async with create_session_factory(db_engine)() as session:
+        await session.execute(
+            text(
+                "TRUNCATE TABLE messages, sessions, content_chunks, resources, topics, "
+                "courses, institution_api_keys, students, institutions CASCADE"
+            )
+        )
+        await session.commit()
+        yield session
 
 
 class StubKeys:
