@@ -28,7 +28,9 @@ Los estados de la tabla son los registrados en Linear. El avance propio de esta 
 - **Decisiones D10–D18 cerradas:** roles separados (`students`/`teachers`), `groups`, alta de estudiante con consentimiento, `teacher_notes`, escala 0–10, ingesta de material (`resources` + `content_chunks.resource_id`), cierre de sesión (`status`/`end_reason`) y trazabilidad de IA (`ai_runs` + revisión humana de intentos).
 - **CAT-14 · Back:** preparando el contrato de rutas; el esqueleto FastAPI sigue como estaba (`GET /health`).
 - **CAT-18 · IA:** límites y evidencia acordados en `docs/process/uso-responsable-de-ia.md` y `docs/arquitectura.md` §4; el proveedor de LLM/embeddings (D5) sigue abierto.
-- **CAT-39 · Seguridad (en curso):** clave hasheada por institución en `Authorization: Bearer` + `X-Student-Id` validado en servidor; rate limit en Redis con fallo cerrado; endpoints `/admin/api-keys` y `GET /auth/me`. Contrato en `docs/autenticacion.md`.
+- **CAT-39 · Seguridad:** clave hasheada por institución en `Authorization: Bearer` + `X-Student-Id` validado en servidor; rate limit en Redis con fallo cerrado; endpoints `/admin/api-keys` y `GET /auth/me`. Contrato en `docs/autenticacion.md`.
+- **CAT-20 · Contenido vectorial:** tablas `content_chunks`, `sessions` y `messages`, índice HNSW y recuperación top-k con embedder inyectable. Ver `docs/recuperacion.md`.
+- **CAT-26 · Dominio por tema (en curso):** tabla `mastery` con nivel 0–1, índice por estudiante y seeds sintéticos variados. Ver `docs/mastery.md`.
 - **Pendiente del modelo:** entidad de evaluación (nota/fecha/estado por examen, hoy `attempts` es por pregunta) y asistencia.
 
 ## Estructura
