@@ -9,5 +9,6 @@
 | `flujo-de-trabajo.md` | Ramas, commits, PRs, DoR, DoD y cadencia |
 | `process/proteccion-main.md` | Cómo proteger `main` en GitHub |
 | `process/uso-responsable-de-ia.md` | Reglas de uso de IA y métricas de proceso/producto |
+| `autenticacion.md` | Contrato de claves de API, aislamiento, rate limit y rotación |
 
 Los documentos de tareas específicas (esquema de DB, CI, staging, spike de IA) se agregan en sus respectivas ramas cuando cada persona los implemente.

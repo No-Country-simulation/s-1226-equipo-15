@@ -16,6 +16,8 @@ _STATUS_CODE_MAP: dict[int, str] = {
     404: "not_found",
     405: "method_not_allowed",
     409: "conflict",
+    429: "rate_limited",
+    503: "service_unavailable",
 }
 
 
@@ -34,6 +36,7 @@ class AppError(Exception):
         super().__init__(message)
         self.message = message
         self.details = details
+        self.headers: dict[str, str] | None = None
         if code is not None:
             self.code = code
         if status_code is not None:
@@ -43,6 +46,33 @@ class AppError(Exception):
 class NotFoundError(AppError):
     status_code = 404
     code = "not_found"
+
+
+class UnauthorizedError(AppError):
+    status_code = 401
+    code = "unauthorized"
+
+
+class ForbiddenError(AppError):
+    status_code = 403
+    code = "forbidden"
+
+
+class RateLimitError(AppError):
+    status_code = 429
+    code = "rate_limited"
+
+    def __init__(self, message: str, *, retry_after_seconds: int) -> None:
+        super().__init__(message)
+        self.headers = {"Retry-After": str(retry_after_seconds)}
+
+
+class RateLimitBackendError(AppError):
+    status_code = 503
+    code = "rate_limit_unavailable"
+
+    def __init__(self) -> None:
+        super().__init__("El servicio de límite de peticiones no está disponible.")
 
 
 def build_error_response(
@@ -55,7 +85,9 @@ def build_error_response(
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     body = ErrorResponse(
-        error=ErrorBody(code=code, message=message, request_id=request_id, details=details)
+        error=ErrorBody(
+            code=code, message=message, request_id=request_id, details=details
+        )
     )
     return JSONResponse(
         status_code=status_code,
@@ -85,6 +117,7 @@ async def app_error_handler(request: Request, exc: Exception) -> JSONResponse:
         message=err.message,
         request_id=_get_request_id(request),
         details=err.details,
+        headers=err.headers,
     )
 
 

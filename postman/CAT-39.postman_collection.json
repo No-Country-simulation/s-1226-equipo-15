@@ -1,0 +1,342 @@
+{
+  "info": {
+    "name": "CAT-39 · Autenticacion AI Learning Mentor",
+    "description": "Pruebas de autenticacion, autorizacion, rate limit y administracion de claves. Requiere backend + Postgres + Redis en marcha y la variable api_key cargada (usa scripts.api_keys create para obtenerla).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health (publico)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('health sin autenticacion', function () {",
+              "  pm.expect([200, 503]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth/me · identidad resuelta",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Student-Id",
+            "value": "{{student_id}}",
+            "type": "string"
+          }
+        ],
+        "url": "{{base_url}}/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 y cuerpo con estudiante', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.student_id).to.eql(pm.environment.get('student_id'));",
+              "  pm.expect(body.institution_id).to.exist;",
+              "  pm.expect(pm.response.headers.get('X-Request-ID')).to.exist;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth/me · sin clave → 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Student-Id",
+            "value": "{{student_id}}",
+            "type": "string"
+          }
+        ],
+        "url": "{{base_url}}/auth/me",
+        "auth": {
+          "type": "noauth"
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 unauthorized', function () {",
+              "  pm.response.to.have.status(401);",
+              "  pm.expect(pm.response.json().error.code).to.eql('unauthorized');",
+              "  pm.expect(pm.response.json().error.request_id).to.exist;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth/me · esquema Basic → 401",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Student-Id",
+            "value": "{{student_id}}",
+            "type": "string"
+          }
+        ],
+        "url": "{{base_url}}/auth/me",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "not-bearer",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "Cambiar manualmente la pestaña Authorization a Basic Auth para probar el rechazo de esquema."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 unauthorized', function () {",
+              "  pm.response.to.have.status(401);",
+              "  pm.expect(pm.response.json().error.code).to.eql('unauthorized');",
+              "  pm.expect(pm.response.json().error.request_id).to.exist;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth/me · estudiante ajeno → 403",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Student-Id",
+            "value": "{{other_student_id}}",
+            "type": "string"
+          }
+        ],
+        "url": "{{base_url}}/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 forbidden', function () {",
+              "  pm.response.to.have.status(403);",
+              "  pm.expect(pm.response.json().error.code).to.eql('forbidden');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "auth/me · rate limit (enviar 3 veces)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Student-Id",
+            "value": "{{student_id}}",
+            "type": "string"
+          }
+        ],
+        "url": "{{base_url}}/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": "Con RATE_LIMIT_PER_MINUTE=2, el tercer envio debe dar 429 con Retry-After."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 o 429 con Retry-After', function () {",
+              "  pm.expect([200, 429]).to.include(pm.response.code);",
+              "  if (pm.response.code === 429) {",
+              "    pm.expect(pm.response.json().error.code).to.eql('rate_limited');",
+              "    pm.expect(pm.response.headers.get('Retry-After')).to.exist;",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin · crear clave",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/admin/api-keys",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 y token al crear clave', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.token).to.match(/^alm_/);",
+              "  pm.environment.set('new_api_key', body.token);",
+              "  pm.environment.set('key_id', body.key_id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin · rotar clave",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/admin/api-keys/{{key_id}}/rotate",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 y token rotado', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().token).to.match(/^alm_/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin · revocar clave",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/admin/api-keys/{{key_id}}/revoke",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{api_key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 sin cuerpo', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

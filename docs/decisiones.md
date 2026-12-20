@@ -13,6 +13,15 @@ Registro único de decisiones para que nadie tenga que preguntar dos veces. Las 
 | D7 | Autenticación del MVP | Mínima: clave de API por institución + id de estudiante | ✅ Propuesta base | Pendiente confirmar con mentor |
 | D8 | Estrategia de ramas | Trunk con ramas cortas, squash merge, `main` protegida | ✅ Cerrada | CAT-11 |
 | D9 | Datum de datos | Solo datos sintéticos en desarrollo; secretos fuera del repo | ✅ Cerrada | Todo el equipo |
+| D10 | Separación de roles | `students` y `teachers` son tablas propias; se elimina `users.role` | ✅ Cerrada S1 | Equipo |
+| D11 | Grupo escolar | Entidad `groups` + FK en `students` (ni varchar libre ni `courses`) | ✅ Cerrada S1 | Equipo |
+| D12 | Alta de estudiante | Se persisten `initial_goal` y `consent_given_at` del formulario | ✅ Cerrada S1 | Equipo |
+| D13 | Notas del docente | Tabla `teacher_notes` (estudiante, docente, texto, fecha) | ✅ Cerrada S1 | Equipo |
+| D14 | Escala de calificación | `attempts.score` en 0–10; `mastery.level = score / 10` (0–1) | ✅ Cerrada S1 | Equipo |
+| D15 | Contenido del diseño | Figma es ilustrativo; se mantiene D1 (SQL básico) como curso de referencia | ✅ Cerrada S1 | Equipo |
+| D16 | Ingesta de material | Entidad `resources` + `content_chunks.resource_id`; ciclo uploaded→ready; PDF/DOCX/PPTX hasta 25 MB | ✅ Cerrada S1 | Equipo |
+| D17 | Cierre de sesión | `status` + `end_reason` + `last_activity_at`; cierre explícito, por inactividad o por límite | ✅ Cerrada S1 | Equipo |
+| D18 | Trazabilidad de IA | `ai_runs` y revisión humana de `attempts` para medir fidelidad, fuga, latencia, costo y acuerdo | ✅ Cerrada S1 | Equipo |
 
 ## Notas
 

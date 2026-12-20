@@ -8,6 +8,7 @@ TARGET="${1:-all}"
 
 # Mismas variables que en CI. Requiere Postgres+pgvector local (ver docs/ci.md).
 export DATABASE_URL="${DATABASE_URL:-postgresql://test:test@localhost:5432/test}"
+export REDIS_URL="${REDIS_URL:-redis://localhost:6379/0}"
 export LLM_PROVIDER="${LLM_PROVIDER:-fake}"
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$1"; }
