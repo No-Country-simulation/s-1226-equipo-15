@@ -25,13 +25,19 @@ class Settings(BaseSettings):
     db_max_overflow: int = 5
     health_db_timeout_seconds: float = 2.0
 
+    student_id_header: str = "X-Student-Id"
+    rate_limit_per_minute: int = 60
+    rate_limit_window_seconds: float = 60.0
+    redis_url: str = "redis://localhost:6379/0"
+    rate_limit_redis_prefix: str = "rl:api-key:"
+
     @field_validator("database_url", mode="before")
     @classmethod
     def validate_database_url(cls, v: Any) -> str:
         if isinstance(v, SecretStr):
             v = v.get_secret_value()
         if not isinstance(v, str):
-            raise ValueError("debe ser una cadena de texto")
+            raise TypeError("debe ser una cadena de texto")
         for prefix in ("postgresql://", "postgres://"):
             if v.startswith(prefix):
                 return "postgresql+asyncpg://" + v[len(prefix) :]
@@ -47,6 +53,16 @@ class Settings(BaseSettings):
             raise ValueError("db_max_overflow debe estar entre 0 y 50")
         if not (0 < self.health_db_timeout_seconds <= 30):
             raise ValueError("health_db_timeout_seconds debe ser > 0 y <= 30")
+        if not (1 <= self.rate_limit_per_minute <= 10_000):
+            raise ValueError("rate_limit_per_minute debe estar entre 1 y 10000")
+        if not (1 <= self.rate_limit_window_seconds <= 3600):
+            raise ValueError("rate_limit_window_seconds debe estar entre 1 y 3600")
+        if not self.student_id_header:
+            raise ValueError("La cabecera del estudiante no puede estar vacía")
+        if not self.redis_url:
+            raise ValueError("redis_url no puede estar vacía")
+        if not self.rate_limit_redis_prefix:
+            raise ValueError("rate_limit_redis_prefix no puede estar vacía")
         return self
 
 
@@ -54,7 +70,8 @@ def load_settings() -> Settings:
     from pydantic import ValidationError
 
     try:
-        return Settings()
+        # database_url se resuelve desde el entorno; mypy no lo infiere.
+        return Settings()  # type: ignore[call-arg]
     except ValidationError as exc:
         lines = ["Configuración inválida:"]
         for err in exc.errors():

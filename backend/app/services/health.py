@@ -29,7 +29,7 @@ class HealthService:
         start = time.perf_counter()
         try:
             await asyncio.wait_for(self._repo.ping(), timeout=self._timeout)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - cualquier fallo de DB es "down"
             _logger.warning(
                 "health_db_check_failed",
                 extra={"error_type": type(exc).__name__},

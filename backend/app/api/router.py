@@ -3,6 +3,8 @@ from __future__ import annotations
 from fastapi import APIRouter
 from fastapi.responses import RedirectResponse
 
+from app.api.routes.admin import router as admin_router
+from app.api.routes.auth import router as auth_router
 from app.api.routes.health import router as health_router
 
 api_router = APIRouter()
@@ -14,3 +16,5 @@ async def root() -> RedirectResponse:
 
 
 api_router.include_router(health_router)
+api_router.include_router(auth_router)
+api_router.include_router(admin_router)

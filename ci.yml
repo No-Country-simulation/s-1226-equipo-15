@@ -37,8 +37,19 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Redis para el rate limit de CAT-39 y sus tests de integración.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://test:test@localhost:5432/test
+      REDIS_URL: redis://localhost:6379/0
       # Los tests nunca llaman al LLM real: se usa un stub. Sin secretos en CI.
       LLM_PROVIDER: fake
     steps:

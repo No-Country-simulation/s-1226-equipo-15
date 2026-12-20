@@ -6,9 +6,15 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.controllers.api_keys import ApiKeyController
 from app.controllers.health import HealthController
 from app.core.config import Settings
+from app.core.rate_limit import RedisRateLimiter
+from app.core.security import extract_bearer_token
+from app.repositories.auth import ApiKeyRepository, StudentRepository
 from app.repositories.health import HealthRepository
+from app.schemas.auth import ApiKeyPrincipal, Principal
+from app.services.auth import AuthService
 from app.services.health import HealthService
 
 
@@ -41,3 +47,55 @@ def get_health_controller(
     settings: SettingsDep,
 ) -> HealthController:
     return HealthController(service, settings)
+
+
+def get_api_key_repository(session: SessionDep) -> ApiKeyRepository:
+    return ApiKeyRepository(session)
+
+
+def get_student_repository(session: SessionDep) -> StudentRepository:
+    return StudentRepository(session)
+
+
+def get_rate_limiter(request: Request) -> RedisRateLimiter:
+    return request.app.state.rate_limiter  # type: ignore[no-any-return]
+
+
+def get_auth_service(
+    keys: Annotated[ApiKeyRepository, Depends(get_api_key_repository)],
+    students: Annotated[StudentRepository, Depends(get_student_repository)],
+    limiter: Annotated[RedisRateLimiter, Depends(get_rate_limiter)],
+) -> AuthService:
+    return AuthService(keys, students, limiter)
+
+
+async def get_current_principal(
+    request: Request,
+    service: Annotated[AuthService, Depends(get_auth_service)],
+    settings: SettingsDep,
+) -> Principal:
+    return await service.authenticate(
+        extract_bearer_token(request.headers.get("Authorization")),
+        request.headers.get(settings.student_id_header),
+    )
+
+
+async def get_admin_principal(
+    request: Request,
+    service: Annotated[AuthService, Depends(get_auth_service)],
+) -> ApiKeyPrincipal:
+    return await service.authenticate_institution(
+        extract_bearer_token(request.headers.get("Authorization"))
+    )
+
+
+def get_api_key_controller(
+    service: Annotated[AuthService, Depends(get_auth_service)],
+) -> ApiKeyController:
+    return ApiKeyController(service)
+
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+PrincipalDep = Annotated[Principal, Depends(get_current_principal)]
+AdminPrincipalDep = Annotated[ApiKeyPrincipal, Depends(get_admin_principal)]
+ApiKeyControllerDep = Annotated[ApiKeyController, Depends(get_api_key_controller)]
