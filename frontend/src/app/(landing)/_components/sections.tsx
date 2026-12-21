@@ -8,15 +8,7 @@ export function HeroSection() {
   );
 }
 
-export function ProblemSection() {
-  return (
-    <section aria-labelledby="section-problem" className="border-b border-border py-12 px-6">
-      <h2 id="section-problem" className="font-heading text-xl font-semibold text-foreground">
-        2. Problema que resuelve
-      </h2>
-    </section>
-  );
-}
+export { KeyConceptsSection } from "./key-concepts-section";
 
 export function HowItWorksSection() {
   return (

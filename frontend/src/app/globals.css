@@ -23,6 +23,7 @@
   --surface-page: #f6f5fa;
   --surface-subtle: #f5f4fc;
   --border-default: #e6e5ed;
+  --border-timeline: #dbdbe5;
 
   /* Estados semánticos (Figma) */
   --status-good: #35a47a;
@@ -111,6 +112,7 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-timeline: var(--border-timeline);
   --color-input: var(--input);
   --color-ring: var(--ring);
 

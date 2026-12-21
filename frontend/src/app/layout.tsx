@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Albert_Sans, Poppins } from "next/font/google";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import "./globals.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["600"],
+  weight: ["400", "500", "600"],
 });
 
 const albertSans = Albert_Sans({
@@ -30,7 +31,7 @@ export default function RootLayout({
       className={`${poppins.variable} ${albertSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

@@ -5,7 +5,7 @@ import {
   FinalCtaSection,
   HeroSection,
   HowItWorksSection,
-  ProblemSection,
+  KeyConceptsSection,
   StudentBenefitsSection,
   TeacherBenefitsSection,
 } from "./_components/sections";
@@ -14,7 +14,7 @@ export default function LandingPage() {
   return (
     <div>
       <HeroSection />
-      <ProblemSection />
+      <KeyConceptsSection />
       <HowItWorksSection />
       <StudentBenefitsSection />
       <TeacherBenefitsSection />
