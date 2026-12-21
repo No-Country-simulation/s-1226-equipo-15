@@ -1,0 +1,10 @@
+.profile { max-width: 40rem; margin: 0 auto; padding: 1rem; font-family: system-ui, sans-serif; }
+.profile ul.topics { list-style: none; padding: 0; }
+.topic { padding: .75rem 0; border-bottom: 1px solid #8884; }
+.topic h2 { font-size: 1rem; margin: 0 0 .4rem; }
+.mastery { display: flex; align-items: center; gap: .75rem; }
+.mastery-track { flex: 1; height: .6rem; background: #8883; border-radius: 4px; overflow: hidden; }
+.mastery-fill { height: 100%; background: #2f6f8f; }
+.mastery-value { min-width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
+.errors { font-size: .875rem; margin-top: .4rem; }
+.errors summary { cursor: pointer; }
