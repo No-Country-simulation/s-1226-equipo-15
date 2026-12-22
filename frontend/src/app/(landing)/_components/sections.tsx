@@ -20,15 +20,7 @@ export function HowItWorksSection() {
   );
 }
 
-export function StudentBenefitsSection() {
-  return (
-    <section aria-labelledby="section-student-benefits" className="border-b border-border py-12 px-6">
-      <h2 id="section-student-benefits" className="font-heading text-xl font-semibold text-foreground">
-        4. Beneficios para estudiantes
-      </h2>
-    </section>
-  );
-}
+export { CommonErrorsSection } from "./common-errors-section";
 
 export function TeacherBenefitsSection() {
   return (

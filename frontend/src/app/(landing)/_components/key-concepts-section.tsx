@@ -8,6 +8,7 @@ import {
   fadeUpVariants,
   popScaleVariants,
 } from "@/lib/motion";
+import { StarBurstDecoration } from "./star-burst";
 import { cn } from "@/lib/utils";
 
 interface TimelineMilestoneItem {
@@ -133,27 +134,6 @@ function TimelineMilestoneDot({ milestoneSrc }: { milestoneSrc: string }) {
         aria-hidden="true"
         className="size-[22px] object-contain"
       />
-    </motion.div>
-  );
-}
-
-function StarBurstDecoration() {
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.5, rotate: -25 }}
-      whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-      viewport={VIEWPORT_ONCE}
-      whileHover={shouldReduceMotion ? undefined : { scale: 1.12, rotate: 18 }}
-      transition={MOTION_SPRINGS.elastic}
-      className="relative hidden size-[52px] shrink-0 md:block"
-    >
-      <span className="absolute left-[23px] top-0 h-[51px] w-[4.29px] rounded-[2px] bg-brand-lavender" />
-      <span className="absolute left-0 top-[23px] h-[4.29px] w-[49px] rounded-[2px] bg-brand-lavender" />
-      <span className="absolute left-[23px] top-0 h-[50.78px] w-[4.29px] origin-center -rotate-[26.46deg] -skew-x-[1.78deg] rounded-[2px] bg-brand-lavender" />
-      <span className="absolute left-[23px] top-[-2px] h-[55.72px] w-[4.29px] origin-center rotate-[46.15deg] skew-x-[2.29deg] rounded-[2px] bg-brand-lavender" />
     </motion.div>
   );
 }
@@ -309,13 +289,7 @@ export function KeyConceptsSection() {
           viewport={VIEWPORT_ONCE}
           className="relative flex flex-col items-center text-center"
         >
-          <motion.p
-            data-slot="eyebrow"
-            variants={fadeUpVariants}
-            className="font-sans text-[13px] font-medium text-text-secondary"
-          >
-            Presentación didáctica
-          </motion.p>
+          
 
           <div className="relative mt-2 flex w-full items-center justify-center">
             <div className="hidden lg:absolute lg:left-[118px] lg:-top-3 lg:block">
