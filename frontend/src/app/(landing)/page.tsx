@@ -3,9 +3,9 @@ import {
   CourseScopeSection,
   EssentialToolsForLearningSection,
   FeedbackStrategiesSection,
-  FinalCtaSection,
   HeroSection,
   HowItWorksSection,
+  InvoiceAndPaymentSection,
   KeyConceptsSection,
   WrappingUpSection,
 } from "./_components/sections";
@@ -21,7 +21,7 @@ export default function LandingPage() {
       <CourseScopeSection />
       <FeedbackStrategiesSection />
       <WrappingUpSection />
-      <FinalCtaSection />
+      <InvoiceAndPaymentSection />
     </div>
   );
 }

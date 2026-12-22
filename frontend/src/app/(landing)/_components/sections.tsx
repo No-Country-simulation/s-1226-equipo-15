@@ -38,12 +38,4 @@ export { FeedbackStrategiesSection } from "./feedback-strategies-section";
 
 export { WrappingUpSection } from "./wrapping-up-section";
 
-export function FinalCtaSection() {
-  return (
-    <section aria-labelledby="section-final-cta" className="py-12 px-6">
-      <h2 id="section-final-cta" className="font-heading text-xl font-semibold text-foreground">
-        9. Llamado a la acción final
-      </h2>
-    </section>
-  );
-}
+export { InvoiceAndPaymentSection } from "./invoice-and-payment-section";
