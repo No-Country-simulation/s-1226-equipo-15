@@ -86,6 +86,7 @@
   --chart-4: var(--brand-violet);
   --chart-5: var(--status-medium);
   --chart-bar-muted: #d4d4d9;
+  --chart-bar-neutral: #adadb2;
 
   --sidebar: var(--surface-card);
   --sidebar-foreground: var(--text-primary);
@@ -149,6 +150,7 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-bar-muted: var(--chart-bar-muted);
+  --color-chart-bar-neutral: var(--chart-bar-neutral);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);

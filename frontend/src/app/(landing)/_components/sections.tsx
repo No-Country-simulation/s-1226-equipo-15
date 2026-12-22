@@ -36,15 +36,7 @@ export function CourseScopeSection() {
 
 export { FeedbackStrategiesSection } from "./feedback-strategies-section";
 
-export function FaqSection() {
-  return (
-    <section aria-labelledby="section-faq" className="border-b border-border py-12 px-6">
-      <h2 id="section-faq" className="font-heading text-xl font-semibold text-foreground">
-        8. Preguntas frecuentes
-      </h2>
-    </section>
-  );
-}
+export { WrappingUpSection } from "./wrapping-up-section";
 
 export function FinalCtaSection() {
   return (

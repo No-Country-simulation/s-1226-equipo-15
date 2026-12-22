@@ -2,12 +2,12 @@ import {
   CommonErrorsSection,
   CourseScopeSection,
   EssentialToolsForLearningSection,
-  FaqSection,
   FeedbackStrategiesSection,
   FinalCtaSection,
   HeroSection,
   HowItWorksSection,
   KeyConceptsSection,
+  WrappingUpSection,
 } from "./_components/sections";
 
 export default function LandingPage() {
@@ -20,7 +20,7 @@ export default function LandingPage() {
       <EssentialToolsForLearningSection />
       <CourseScopeSection />
       <FeedbackStrategiesSection />
-      <FaqSection />
+      <WrappingUpSection />
       <FinalCtaSection />
     </div>
   );
