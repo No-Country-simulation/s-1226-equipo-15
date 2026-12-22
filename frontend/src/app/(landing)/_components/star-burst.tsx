@@ -4,7 +4,13 @@ import { motion, useReducedMotion } from "motion/react";
 import { MOTION_SPRINGS, VIEWPORT_ONCE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export function StarBurstDecoration({ className }: { className?: string }) {
+export function StarBurstDecoration({
+  className,
+  barColorClass = "bg-brand-lavender",
+}: {
+  className?: string;
+  barColorClass?: string;
+}) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -21,10 +27,10 @@ export function StarBurstDecoration({ className }: { className?: string }) {
       transition={MOTION_SPRINGS.elastic}
       className={cn("relative hidden size-[52px] shrink-0 md:block", className)}
     >
-      <span className="absolute left-[23px] top-0 h-[51px] w-[4.29px] rounded-[2px] bg-brand-lavender" />
-      <span className="absolute left-0 top-[23px] h-[4.29px] w-[49px] rounded-[2px] bg-brand-lavender" />
-      <span className="absolute left-[23px] top-0 h-[50.78px] w-[4.29px] origin-center -rotate-[26.46deg] -skew-x-[1.78deg] rounded-[2px] bg-brand-lavender" />
-      <span className="absolute left-[23px] top-[-2px] h-[55.72px] w-[4.29px] origin-center rotate-[46.15deg] skew-x-[2.29deg] rounded-[2px] bg-brand-lavender" />
+      <span className={cn("absolute left-[23px] top-0 h-[51px] w-[4.29px] rounded-[2px]", barColorClass)} />
+      <span className={cn("absolute left-0 top-[23px] h-[4.29px] w-[49px] rounded-[2px]", barColorClass)} />
+      <span className={cn("absolute left-[23px] top-0 h-[50.78px] w-[4.29px] origin-center -rotate-[26.46deg] -skew-x-[1.78deg] rounded-[2px]", barColorClass)} />
+      <span className={cn("absolute left-[23px] top-[-2px] h-[55.72px] w-[4.29px] origin-center rotate-[46.15deg] skew-x-[2.29deg] rounded-[2px]", barColorClass)} />
     </motion.div>
   );
 }

@@ -24,6 +24,7 @@
   --surface-subtle: #f5f4fc;
   --border-default: #e6e5ed;
   --border-timeline: #dbdbe5;
+  --border-lavender-divider: #c9c4fa;
 
   /* Estados semánticos (Figma) */
   --status-good: #35a47a;
@@ -114,6 +115,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-border-timeline: var(--border-timeline);
+  --color-border-lavender-divider: var(--border-lavender-divider);
   --color-input: var(--input);
   --color-ring: var(--ring);
 

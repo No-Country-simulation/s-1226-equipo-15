@@ -22,15 +22,7 @@ export function HowItWorksSection() {
 
 export { CommonErrorsSection } from "./common-errors-section";
 
-export function TeacherBenefitsSection() {
-  return (
-    <section aria-labelledby="section-teacher-benefits" className="border-b border-border py-12 px-6">
-      <h2 id="section-teacher-benefits" className="font-heading text-xl font-semibold text-foreground">
-        5. Beneficios para docentes
-      </h2>
-    </section>
-  );
-}
+export { EssentialToolsForLearningSection } from "./essential-tools-for-learning-section";
 
 export function CourseScopeSection() {
   return (

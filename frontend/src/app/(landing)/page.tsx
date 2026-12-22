@@ -2,12 +2,12 @@ import {
   CommonErrorsSection,
   CourseScopeSection,
   DemoPreviewSection,
+  EssentialToolsForLearningSection,
   FaqSection,
   FinalCtaSection,
   HeroSection,
   HowItWorksSection,
   KeyConceptsSection,
-  TeacherBenefitsSection,
 } from "./_components/sections";
 
 export default function LandingPage() {
@@ -17,7 +17,7 @@ export default function LandingPage() {
       <KeyConceptsSection />
       <HowItWorksSection />
       <CommonErrorsSection />
-      <TeacherBenefitsSection />
+      <EssentialToolsForLearningSection />
       <CourseScopeSection />
       <DemoPreviewSection />
       <FaqSection />
