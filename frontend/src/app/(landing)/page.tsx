@@ -1,9 +1,9 @@
 import {
   CommonErrorsSection,
   CourseScopeSection,
-  DemoPreviewSection,
   EssentialToolsForLearningSection,
   FaqSection,
+  FeedbackStrategiesSection,
   FinalCtaSection,
   HeroSection,
   HowItWorksSection,
@@ -19,7 +19,7 @@ export default function LandingPage() {
       <CommonErrorsSection />
       <EssentialToolsForLearningSection />
       <CourseScopeSection />
-      <DemoPreviewSection />
+      <FeedbackStrategiesSection />
       <FaqSection />
       <FinalCtaSection />
     </div>

@@ -84,13 +84,7 @@ export function EssentialToolsForLearningSection() {
             />
           </div>
 
-          <motion.p
-            data-slot="eyebrow"
-            variants={fadeUpVariants}
-            className="font-sans text-[13px] font-medium text-text-secondary"
-          >
-            Presentación didáctica
-          </motion.p>
+        
 
           <motion.h2
             id="section-essential-tools"

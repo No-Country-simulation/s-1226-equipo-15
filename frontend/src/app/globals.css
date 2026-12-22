@@ -25,6 +25,7 @@
   --border-default: #e6e5ed;
   --border-timeline: #dbdbe5;
   --border-lavender-divider: #c9c4fa;
+  --border-phone-edge: #14141a;
 
   /* Estados semánticos (Figma) */
   --status-good: #35a47a;
@@ -116,6 +117,7 @@
   --color-border: var(--border);
   --color-border-timeline: var(--border-timeline);
   --color-border-lavender-divider: var(--border-lavender-divider);
+  --color-border-phone-edge: var(--border-phone-edge);
   --color-input: var(--input);
   --color-ring: var(--ring);
 

@@ -34,15 +34,7 @@ export function CourseScopeSection() {
   );
 }
 
-export function DemoPreviewSection() {
-  return (
-    <section aria-labelledby="section-demo-preview" className="border-b border-border py-12 px-6">
-      <h2 id="section-demo-preview" className="font-heading text-xl font-semibold text-foreground">
-        7. Vista previa del tutor IA
-      </h2>
-    </section>
-  );
-}
+export { FeedbackStrategiesSection } from "./feedback-strategies-section";
 
 export function FaqSection() {
   return (
