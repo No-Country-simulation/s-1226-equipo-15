@@ -1,0 +1,21 @@
+{
+ "students": [
+  {"id": "demo-ana", "name": "Ana", "profile": "Avanzada", "seed": ["good", "good", "good"]},
+  {"id": "demo-bruno", "name": "Bruno", "profile": "Intermedio", "seed": ["good", "weak"]},
+  {"id": "demo-carla", "name": "Carla", "profile": "Principiante", "seed": ["weak"]}
+ ],
+ "course": {
+  "title": "Fundamentos de Python",
+  "lessons": [
+   {"id": "variables", "title": "Variables y tipos",
+    "content": "Una variable es un nombre que apunta a un valor. Los tipos básicos son int, float, str y bool.\n\nedad = 20\nnombre = \"Ana\"",
+    "model_answer": "Una variable es un nombre que referencia un valor; el tipo (int, float, str, bool) depende del valor."},
+   {"id": "condicionales", "title": "Condicionales",
+    "content": "if, elif y else ejecutan un bloque según una condición.\n\nif edad >= 18:\n    print(\"adulto\")\nelse:\n    print(\"menor\")",
+    "model_answer": "if evalúa una condición y ejecuta su bloque si es verdadera; elif prueba otra y else cubre el resto."},
+   {"id": "bucles", "title": "Bucles",
+    "content": "for recorre una secuencia; while repite mientras la condición sea verdadera.\n\nfor i in range(3):\n    print(i)",
+    "model_answer": "for recorre los elementos de una secuencia y while repite mientras se cumpla la condición."}
+  ]
+ }
+}

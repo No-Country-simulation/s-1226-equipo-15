@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula Demo</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--fg:#17213a;--card:#fff;--line:#cfd6e6;--accent:#2849c7;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121826;--fg:#e8ecf6;--card:#1b2336;--line:#36415c;--accent:#9db1ff;--on:#121826}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+header,main{max-width:44rem;margin:auto;padding:1rem}
+header{display:flex;gap:.5rem;justify-content:space-between;align-items:center;border-bottom:2px solid var(--accent)}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1rem;margin:1rem 0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.5rem .8rem}
+button{background:var(--accent);color:var(--on);border-color:var(--accent);cursor:pointer}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;margin:.25rem 0 .75rem}
+pre{white-space:pre-wrap;font:inherit}
+a{color:var(--accent)}
+progress{width:100%;accent-color:var(--accent)}
+.error{color:#c62828}
+</style></head><body>
+<header><strong>Aula Demo</strong><nav id="nav" hidden>
+<a href="#course">Curso</a> &nbsp; <a href="#progress">Mi progreso</a> &nbsp; <button id="out">Salir</button></nav></header>
+<main id="main" aria-live="polite"></main>
+<script>
+const $main = document.getElementById("main"), $nav = document.getElementById("nav");
+
+// El contenido se inserta siempre como texto, nunca como HTML.
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+
+async function call(path, body) {
+  const res = await fetch("/app/" + path, body && {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json();
+  if (res.status === 401 && path !== "login") { showLogin(); throw new Error(data.error); }
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+// Ejecuta una acción bloqueando el botón y mostrando el error junto a él.
+function action(label, fn) {
+  const msg = el("p", {className: "error"});
+  const btn = el("button", {textContent: label});
+  btn.onclick = async () => {
+    btn.disabled = true; msg.textContent = "";
+    try { await fn(); } catch (e) { msg.textContent = e.message; }
+    btn.disabled = false;
+  };
+  return el("div", {}, btn, msg);
+}
+
+async function showLogin() {
+  $nav.hidden = true;
+  const students = await call("students");
+  const who = el("select", {id: "who"}, ...students.map(s =>
+    el("option", {value: s.id, textContent: `${s.name} (${s.profile.toLowerCase()})`})));
+  const pass = el("input", {id: "pass", type: "password"});
+  $main.replaceChildren(el("section", {},
+    el("h1", {textContent: "Entrar a la demo"}),
+    el("label", {htmlFor: "who", textContent: "Estudiante"}), who,
+    el("label", {htmlFor: "pass", textContent: "Contraseña de demo"}), pass,
+    action("Entrar", async () => {
+      await call("login", {student_id: who.value, password: pass.value});
+      if (location.hash === "#course") render(); else location.hash = "course";
+    })));
+}
+
+function showCourse({student, course}) {
+  return [el("h1", {textContent: course.title}), el("p", {textContent: "Hola, " + student}),
+    el("section", {}, el("ol", {}, ...course.lessons.map(l =>
+      el("li", {}, el("a", {href: "#lesson/" + l.id, textContent: l.title})))))];
+}
+
+function showLesson(lesson) {
+  const log = el("div"), question = el("textarea", {id: "question", rows: 2});
+  const quizBox = el("div");
+  const chat = el("section", {}, el("h2", {textContent: "Pregunta al tutor"}), log,
+    el("label", {htmlFor: "question", textContent: "Tu pregunta"}), question,
+    action("Enviar pregunta", async () => {
+      const message = question.value.trim();
+      if (!message) return;
+      const {reply} = await call("chat", {lesson_id: lesson.id, message});
+      log.append(el("p", {textContent: "Tú: " + message}), el("pre", {textContent: "Tutor: " + reply}));
+      question.value = "";
+    }));
+  const quiz = el("section", {}, el("h2", {textContent: "Quiz"}), quizBox,
+    action("Generar quiz", async () => {
+      const q = await call("quiz", {lesson_id: lesson.id});
+      const fields = q.questions.map((item, i) => {
+        const id = "answer" + i;
+        const input = item.options
+          ? el("select", {id}, ...item.options.map(o => el("option", {textContent: o})))
+          : el("textarea", {id, rows: 3});
+        return {item, input};
+      });
+      const result = el("div");
+      quizBox.replaceChildren(
+        ...fields.flatMap(f => [el("label", {htmlFor: f.input.id, textContent: f.item.prompt}), f.input]),
+        action("Enviar respuestas", async () => {
+          const answers = fields.map(f => ({question_id: f.item.id, answer: f.input.value}));
+          const r = await call("answers", {quiz_id: q.quiz_id, answers});
+          result.replaceChildren(
+            el("p", {textContent: `Puntuación: ${Math.round(r.score * 100)} %. ${r.feedback}`}),
+            el("a", {href: "#progress", textContent: "Ver mi progreso"}));
+        }), result);
+    }));
+  return [el("h1", {textContent: lesson.title}),
+    el("section", {}, el("pre", {textContent: lesson.content})), chat, quiz];
+}
+
+function showProgress(progress, next, course) {
+  const title = id => course.lessons.find(l => l.id === id)?.title ?? id;
+  const list = (items, empty) => items.length
+    ? el("ul", {}, ...items.map(t => el("li", {textContent: t}))) : el("p", {textContent: empty});
+  const step = el("section", {}, el("h2", {textContent: "Siguiente paso"}),
+    el("p", {textContent: next.reason}));
+  if (next.lesson_id) step.append(el("a", {href: "#lesson/" + next.lesson_id,
+    textContent: "Ir a " + title(next.lesson_id)}));
+  return [el("h1", {textContent: "Mi progreso"}), step,
+    el("section", {}, el("h2", {textContent: "Dominio por tema"}), ...progress.topics.map(t =>
+      el("label", {}, `${t.topic}: ${Math.round(t.mastery * 100)} %`,
+        el("progress", {value: t.mastery, max: 1})))),
+    el("section", {}, el("h2", {textContent: "Historial"}),
+      list(progress.history.map(h => `${h.date}, ${title(h.lesson_id)}: ${Math.round(h.score * 100)} %`),
+        "Aún no hay intentos.")),
+    el("section", {}, el("h2", {textContent: "Recomendaciones"}),
+      list(progress.recommendations, "Sin recomendaciones por ahora."))];
+}
+
+let turn = 0;
+async function render() {
+  const mine = ++turn;
+  try {
+    const data = await call("course");
+    const [page, id] = location.hash.slice(1).split("/");
+    const lesson = data.course.lessons.find(l => l.id === id);
+    let view;
+    if (page === "lesson" && lesson) view = showLesson(lesson);
+    else if (page === "progress") {
+      $main.replaceChildren("Cargando progreso…");
+      const [p, n] = await Promise.all([call("progress"), call("next-step")]);
+      view = showProgress(p, n, data.course);
+    } else view = showCourse(data);
+    if (mine !== turn) return;
+    $nav.hidden = false;
+    $main.replaceChildren(...view);
+  } catch (e) {
+    if (!document.getElementById("who")) $main.replaceChildren(el("p", {className: "error", textContent: e.message}));
+  }
+}
+
+document.getElementById("out").onclick = async () => { await call("logout", {}); location.hash = ""; showLogin(); };
+window.onhashchange = render;
+render();
+</script></body></html>
