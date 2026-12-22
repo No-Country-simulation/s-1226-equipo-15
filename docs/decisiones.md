@@ -8,7 +8,7 @@ Registro único de decisiones para que nadie tenga que preguntar dos veces. Las 
 | D2 | Front de la demo | **Next.js (App Router), TypeScript, Tailwind CSS v4 y shadcn/ui** (sin modo oscuro) | ✅ Cerrada | CAT-16 |
 | D3 | Back | FastAPI (Python), lógica en servicios de dominio | ✅ Propuesta base | CAT-14 (Lazaro) |
 | D4 | Base de datos | PostgreSQL + pgvector | ✅ Propuesta base | CAT-15 |
-| D5 | Proveedor de LLM y embeddings | Sin fijar; se decide con el spike y evals | ⏳ Abierta | CAT-18 |
+| D5 | Proveedor de LLM y embeddings | Chat: Groq Free con `openai/gpt-oss-120b` (OpenAI-compatible, 10 rpm / 100 rpd) + fallback enlatado. RAG en demo con FakeEmbedder/keyword; embeddings definitivos fuera del alcance de la simulación | ✅ Cerrada para demo | CAT-18 |
 | D6 | Plataforma de despliegue | Propuesta: Railway (gestionada, compatible con Docker) | ⏳ Abierta | CAT-13 |
 | D7 | Autenticación del MVP | Mínima: clave de API por institución + id de estudiante | ✅ Propuesta base | Pendiente confirmar con mentor |
 | D8 | Estrategia de ramas | Trunk con ramas cortas, squash merge, `main` protegida | ✅ Cerrada | CAT-11 |
