@@ -10,8 +10,11 @@ tarjeta ni modelo local.
   `https://api.groq.com/openai/v1`.
 - **Límites del plan gratuito**: 10 req/min, 100 req/día, 8K tokens/min,
   200K tokens/día (por organización).
-- **Fallback**: si no hay `LLM_API_KEY` o el proveedor falla, se usa
-  `DemoTextGenerator` con respuestas del set dorado (CAT-35).
+- **Modo demo**: si no hay `LLM_API_KEY`, `create_text_generator` usa
+  `DemoTextGenerator` y devuelve una respuesta fija de demostración.
+- **Fallo del proveedor**: si Groq falla o devuelve una respuesta vacía,
+  `GroqTextGenerator` lanza `LLMBackendError` (HTTP 503). No cambia
+  automáticamente al modo demo.
 - **Embeddings**: en la simulación se mantiene `FakeEmbedder` y se documenta
   la recuperación por palabra clave. La dimensión `vector(1536)` queda lista
   para un proveedor futuro; no se cambia el esquema.
@@ -39,6 +42,27 @@ LLM_TEMPERATURE=0
 Cambiar `LLM_MODEL` a `qwen/qwen3.8-27b` (Qwen de Alibaba, también gratis en
 Groq) no requiere cambios de código.
 
+## Estimación de costo por sesión
+
+La tarifa publicada para el plan Developer de `openai/gpt-oss-120b` es
+USD 0.33 por millón de tokens de entrada y USD 0.71 por millón de tokens de
+salida. Como aproximación de una sesión de 10 turnos, con 2,000 tokens de
+entrada y 500 de salida por turno:
+
+```text
+entrada: 10 × 2,000 × USD 0.33 / 1,000,000 = USD 0.00660
+salida:  10 ×   500 × USD 0.71 / 1,000,000 = USD 0.00355
+total estimado por sesión = USD 0.01015 (aprox. 1 centavo)
+```
+
+Es una estimación, no una medición: el uso real depende del historial y del
+tamaño de los fragmentos enviados en cada turno. El plan gratuito aplica sus
+propios límites y puede ofrecer uso sin cargo dentro de ellos. Consultar las
+tarifas y límites vigentes antes de usarlo; se revisaron el 2026-12-23 en
+[precios del modelo](https://console.groq.com/docs/model/openai/gpt-oss-120b),
+[límites gratuitos](https://console.groq.com/docs/rate-limits) y
+[condiciones de servicio](https://console.groq.com/docs/legal/services-agreement).
+
 ## Salidas estructuradas
 
 El proveedor puede soportar JSON Schema Mode, pero el contrato no depende de
@@ -55,9 +79,14 @@ grade = parse_json_response(text, GradeResponse)
 
 ## RAG con 3 fragmentos
 
-`RetrievalService.retrieve` ya está probado con tres fragmentos reales en
-Postgres (CAT-20): consulta global y filtrada por tema con índice HNSW. En el
-demo se usa `FakeEmbedder`, por lo que no se consumen créditos.
+La prueba de integración `test_retrieval_returns_three_demo_course_fragments`
+carga los tres textos de lecciones disponibles en `demo-platform/data.json` y
+los recupera mediante `RetrievalService` y Postgres. En esta prueba se usa
+`FakeEmbedder`; no consume créditos. Las lecciones de Fundamentos de Python son
+datos de prueba y no limitan los cursos ni materiales que la aplicación debe
+admitir. La arquitectura prevé registrar los materiales en `resources` e
+indexar sus fragmentos; esta prueba cubre la recuperación de contenido y no la
+carga ni el procesamiento de archivos.
 
 ## Verificación
 

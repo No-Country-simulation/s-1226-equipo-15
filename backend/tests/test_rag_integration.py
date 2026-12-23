@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -7,8 +9,9 @@ from conftest import MIGRATIONS, sql_statements
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
-from app.core.embeddings import EMBEDDING_DIM
+from app.core.embeddings import EMBEDDING_DIM, FakeEmbedder
 from app.repositories.content import ContentChunkRepository
+from app.services.retrieval import RetrievalService
 
 TOPIC_A = UUID("11111111-2222-3333-4444-555555555555")
 TOPIC_B = UUID("99999999-2222-3333-4444-555555555555")
@@ -79,6 +82,73 @@ async def test_global_and_topic_filtered_top_k(db_session: AsyncSession) -> None
     assert len(scoped) == 1
     assert scoped[0].topic_id == TOPIC_B
     assert "otro tema" in scoped[0].text
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_retrieval_returns_three_demo_course_fragments(
+    db_session: AsyncSession,
+) -> None:
+    demo_path = Path(__file__).resolve().parents[2] / "demo-platform" / "data.json"
+    demo = json.loads(demo_path.read_text(encoding="utf-8"))
+    lessons = demo["course"]["lessons"]
+    assert len(lessons) == 3
+
+    await db_session.execute(
+        text("INSERT INTO institutions (id, name) VALUES (CAST(:id AS uuid), 'demo')"),
+        {"id": str(INSTITUTION)},
+    )
+    await db_session.execute(
+        text(
+            "INSERT INTO courses (id, institution_id, title, description) "
+            "VALUES (CAST(:id AS uuid), CAST(:inst AS uuid), :title, 'Curso demo')"
+        ),
+        {
+            "id": str(COURSE),
+            "inst": str(INSTITUTION),
+            "title": demo["course"]["title"],
+        },
+    )
+
+    embedder = FakeEmbedder()
+    for position, lesson in enumerate(lessons, start=1):
+        topic_id = uuid4()
+        await db_session.execute(
+            text(
+                "INSERT INTO topics (id, course_id, title, position) "
+                "VALUES (CAST(:id AS uuid), CAST(:course AS uuid), :title, :position)"
+            ),
+            {
+                "id": str(topic_id),
+                "course": str(COURSE),
+                "title": lesson["title"],
+                "position": position,
+            },
+        )
+        content = lesson["content"]
+        embedding = await embedder.embed(content)
+        await db_session.execute(
+            text(
+                "INSERT INTO content_chunks (id, topic_id, text, embedding, source_ref) "
+                "VALUES (CAST(:id AS uuid), CAST(:topic AS uuid), :content, "
+                "CAST(:vec AS vector), :source)"
+            ),
+            {
+                "id": str(uuid4()),
+                "topic": str(topic_id),
+                "content": content,
+                "vec": "[" + ",".join(str(value) for value in embedding) + "]",
+                "source": "demo-platform/data.json",
+            },
+        )
+    await db_session.commit()
+
+    service = RetrievalService(ContentChunkRepository(db_session), embedder)
+    hits = await service.retrieve(lessons[0]["content"], k=3)
+
+    assert len(hits) == 3
+    assert {hit.text for hit in hits} == {lesson["content"] for lesson in lessons}
+    assert all(hit.source_ref == "demo-platform/data.json" for hit in hits)
 
 
 @pytest.mark.integration
