@@ -2,88 +2,40 @@ export function HeroSection() {
   return (
     <section aria-labelledby="section-hero" className="border-b border-border py-12 px-6">
       <h1 id="section-hero" className="font-heading text-2xl font-semibold text-foreground">
-        1. Hero
+        1. Recharge moment
       </h1>
     </section>
   );
 }
 
-export function ProblemSection() {
-  return (
-    <section aria-labelledby="section-problem" className="border-b border-border py-12 px-6">
-      <h2 id="section-problem" className="font-heading text-xl font-semibold text-foreground">
-        2. Problema que resuelve
-      </h2>
-    </section>
-  );
-}
+export { KeyConceptsSection } from "./key-concepts-section";
 
-export function HowItWorksSection() {
+export function ApplyingKnowledgeSection() {
   return (
     <section aria-labelledby="section-how-it-works" className="border-b border-border py-12 px-6">
       <h2 id="section-how-it-works" className="font-heading text-xl font-semibold text-foreground">
-        3. Cómo funciona
+        3.  Applying Knowledge in Real-World Situations
       </h2>
     </section>
   );
 }
 
-export function StudentBenefitsSection() {
-  return (
-    <section aria-labelledby="section-student-benefits" className="border-b border-border py-12 px-6">
-      <h2 id="section-student-benefits" className="font-heading text-xl font-semibold text-foreground">
-        4. Beneficios para estudiantes
-      </h2>
-    </section>
-  );
-}
+export { CommonErrorsSection } from "./common-errors-section";
 
-export function TeacherBenefitsSection() {
-  return (
-    <section aria-labelledby="section-teacher-benefits" className="border-b border-border py-12 px-6">
-      <h2 id="section-teacher-benefits" className="font-heading text-xl font-semibold text-foreground">
-        5. Beneficios para docentes
-      </h2>
-    </section>
-  );
-}
+export { EssentialToolsForLearningSection } from "./essential-tools-for-learning-section";
 
-export function CourseScopeSection() {
+export function CheckSection() {
   return (
     <section aria-labelledby="section-course-scope" className="border-b border-border py-12 px-6">
       <h2 id="section-course-scope" className="font-heading text-xl font-semibold text-foreground">
-        6. Curso de referencia (SQL básico)
+        6. Check What You’ve Learned
       </h2>
     </section>
   );
 }
 
-export function DemoPreviewSection() {
-  return (
-    <section aria-labelledby="section-demo-preview" className="border-b border-border py-12 px-6">
-      <h2 id="section-demo-preview" className="font-heading text-xl font-semibold text-foreground">
-        7. Vista previa del tutor IA
-      </h2>
-    </section>
-  );
-}
+export { FeedbackStrategiesSection } from "./feedback-strategies-section";
 
-export function FaqSection() {
-  return (
-    <section aria-labelledby="section-faq" className="border-b border-border py-12 px-6">
-      <h2 id="section-faq" className="font-heading text-xl font-semibold text-foreground">
-        8. Preguntas frecuentes
-      </h2>
-    </section>
-  );
-}
+export { WrappingUpSection } from "./wrapping-up-section";
 
-export function FinalCtaSection() {
-  return (
-    <section aria-labelledby="section-final-cta" className="py-12 px-6">
-      <h2 id="section-final-cta" className="font-heading text-xl font-semibold text-foreground">
-        9. Llamado a la acción final
-      </h2>
-    </section>
-  );
-}
+export { InvoiceAndPaymentSection } from "./invoice-and-payment-section";

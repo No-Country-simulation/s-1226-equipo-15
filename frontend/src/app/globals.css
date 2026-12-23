@@ -23,6 +23,9 @@
   --surface-page: #f6f5fa;
   --surface-subtle: #f5f4fc;
   --border-default: #e6e5ed;
+  --border-timeline: #dbdbe5;
+  --border-lavender-divider: #c9c4fa;
+  --border-phone-edge: #14141a;
 
   /* Estados semánticos (Figma) */
   --status-good: #35a47a;
@@ -82,6 +85,8 @@
   --chart-3: var(--brand-orange);
   --chart-4: var(--brand-violet);
   --chart-5: var(--status-medium);
+  --chart-bar-muted: #d4d4d9;
+  --chart-bar-neutral: #adadb2;
 
   --sidebar: var(--surface-card);
   --sidebar-foreground: var(--text-primary);
@@ -111,6 +116,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-timeline: var(--border-timeline);
+  --color-border-lavender-divider: var(--border-lavender-divider);
+  --color-border-phone-edge: var(--border-phone-edge);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
@@ -141,6 +149,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-bar-muted: var(--chart-bar-muted);
+  --color-chart-bar-neutral: var(--chart-bar-neutral);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
