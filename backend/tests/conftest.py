@@ -48,7 +48,12 @@ async def db_engine() -> AsyncEngine:
     except Exception:  # noqa: BLE001 - cualquier error de conexión => skip
         await engine.dispose()
         pytest.skip("Postgres no disponible: se omiten tests de integración")
-    for name in ("0001_auth_up.sql", "0002_rag_up.sql", "0003_mastery_up.sql"):
+    for name in (
+        "0001_auth_up.sql",
+        "0002_rag_up.sql",
+        "0003_mastery_up.sql",
+        "0004_evaluation_up.sql",
+    ):
         for statement in sql_statements(
             (MIGRATIONS / name).read_text(encoding="utf-8")
         ):
@@ -56,6 +61,7 @@ async def db_engine() -> AsyncEngine:
                 await conn.execute(text(statement))
     yield engine
     for name in (
+        "0004_evaluation_down.sql",
         "0003_mastery_down.sql",
         "0002_rag_down.sql",
         "0001_auth_down.sql",
@@ -73,8 +79,9 @@ async def db_session(db_engine: AsyncEngine) -> AsyncSession:
     async with create_session_factory(db_engine)() as session:
         await session.execute(
             text(
-                "TRUNCATE TABLE mastery, messages, sessions, content_chunks, resources, "
-                "topics, courses, institution_api_keys, students, institutions CASCADE"
+                "TRUNCATE TABLE attempts, questions, rubrics, mastery, messages, sessions, "
+                "content_chunks, resources, topics, courses, institution_api_keys, "
+                "students, institutions CASCADE"
             )
         )
         await session.commit()
