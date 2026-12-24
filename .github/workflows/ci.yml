@@ -74,7 +74,7 @@ jobs:
         run: mypy app
 
       - name: Tests (pytest)
-        run: pytest --cov=app --cov-report=term-missing --cov-report=xml
+        run: python -m pytest --cov=app --cov-report=term-missing --cov-report=xml
 
       - name: Build (imagen Docker)
         if: hashFiles('backend/Dockerfile') != ''
