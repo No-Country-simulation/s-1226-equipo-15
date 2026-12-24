@@ -17,5 +17,6 @@
 | `evaluacion.md` | Rúbricas, preguntas e intentos (CAT-30) |
 | `evaluador.md` | Agente evaluador, prompt y fallback (CAT-32) |
 | `quiz_generator.md` | Generador de quizzes adaptados al nivel (CAT-31) |
+| `quizzes_api.md` | Endpoints de quizzes, intentos e idempotencia (CAT-33) |
 
 Los documentos de tareas específicas (esquema de DB, CI, staging, spike de IA) se agregan en sus respectivas ramas cuando cada persona los implemente.
