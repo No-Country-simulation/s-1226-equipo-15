@@ -53,6 +53,7 @@ async def db_engine() -> AsyncEngine:
         "0002_rag_up.sql",
         "0003_mastery_up.sql",
         "0004_evaluation_up.sql",
+        "0005_attempt_idempotency_up.sql",
     ):
         for statement in sql_statements(
             (MIGRATIONS / name).read_text(encoding="utf-8")
@@ -61,6 +62,7 @@ async def db_engine() -> AsyncEngine:
                 await conn.execute(text(statement))
     yield engine
     for name in (
+        "0005_attempt_idempotency_down.sql",
         "0004_evaluation_down.sql",
         "0003_mastery_down.sql",
         "0002_rag_down.sql",
