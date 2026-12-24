@@ -16,5 +16,6 @@
 | `spike-ia.md` | Proveedor de IA, límites, fallback y salidas estructuradas (CAT-18) |
 | `evaluacion.md` | Rúbricas, preguntas e intentos (CAT-30) |
 | `evaluador.md` | Agente evaluador, prompt y fallback (CAT-32) |
+| `planificador.md` | Reglas de siguiente paso y motivos (CAT-37) |
 
 Los documentos de tareas específicas (esquema de DB, CI, staging, spike de IA) se agregan en sus respectivas ramas cuando cada persona los implemente.
