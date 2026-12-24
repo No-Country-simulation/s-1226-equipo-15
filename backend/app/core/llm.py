@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Protocol, runtime_checkable
+from typing import Protocol, TypeVar, runtime_checkable
 
 from openai import AsyncOpenAI
 from openai.types import ResponseFormatJSONObject
@@ -101,7 +101,10 @@ def create_text_generator(settings: Settings) -> TextGenerator:
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
 
-def parse_json_response(text: str, model: type[BaseModel]) -> BaseModel:
+TModel = TypeVar("TModel", bound=BaseModel)
+
+
+def parse_json_response(text: str, model: type[TModel]) -> TModel:
     """Quita cercos de Markdown, parsea JSON y valida contra un esquema."""
     cleaned = _FENCE.sub("", text.strip()).strip()
     try:
