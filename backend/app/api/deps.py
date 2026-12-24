@@ -8,14 +8,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.controllers.api_keys import ApiKeyController
 from app.controllers.health import HealthController
+from app.controllers.progress import ProgressController
 from app.core.config import Settings
 from app.core.rate_limit import RedisRateLimiter
 from app.core.security import extract_bearer_token
 from app.repositories.auth import ApiKeyRepository, StudentRepository
 from app.repositories.health import HealthRepository
+from app.repositories.progress import ProgressRepository
 from app.schemas.auth import ApiKeyPrincipal, Principal
 from app.services.auth import AuthService
 from app.services.health import HealthService
+from app.services.progress import ProgressService
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -95,7 +98,18 @@ def get_api_key_controller(
     return ApiKeyController(service)
 
 
+def get_progress_service(session: SessionDep) -> ProgressService:
+    return ProgressService(ProgressRepository(session))
+
+
+def get_progress_controller(
+    service: Annotated[ProgressService, Depends(get_progress_service)],
+) -> ProgressController:
+    return ProgressController(service)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+ProgressControllerDep = Annotated[ProgressController, Depends(get_progress_controller)]
 PrincipalDep = Annotated[Principal, Depends(get_current_principal)]
 AdminPrincipalDep = Annotated[ApiKeyPrincipal, Depends(get_admin_principal)]
 ApiKeyControllerDep = Annotated[ApiKeyController, Depends(get_api_key_controller)]
