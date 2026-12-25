@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from app.db.models.topic import Topic
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models.topic import Topic
 
 
 class TopicRepository:
