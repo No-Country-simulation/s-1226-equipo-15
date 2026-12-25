@@ -94,7 +94,7 @@ async def test_progress_and_next_step_with_real_rows(db_session: AsyncSession) -
     elapsed = time.perf_counter() - start
 
     assert elapsed < 0.5
-    assert len(report.topics) == 2
+    assert len(report.topics) == 3
     assert report.weakest_topics[0].title == "JOINs"
     assert len(report.recent_attempts) == 3
     assert len(report.weekly) >= 1
