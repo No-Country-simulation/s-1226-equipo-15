@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -31,7 +32,13 @@ def sql_statements(sql: str) -> list[str]:
     without_comments = "\n".join(
         line for line in sql.splitlines() if not line.strip().startswith("--")
     )
-    return [part.strip() for part in without_comments.split(";") if part.strip()]
+    statements = [part.strip() for part in without_comments.split(";") if part.strip()]
+    # SQLAlchemy text() interpreta ":0.6" dentro de JSON como parámetro enlazado;
+    # escapamos los dos puntos solo dentro de literales de cadena SQL.
+    return [
+        re.sub(r"'([^']*)'", lambda m: "'" + m.group(1).replace(":", r"\:") + "'", stmt)
+        for stmt in statements
+    ]
 
 
 @pytest_asyncio.fixture
