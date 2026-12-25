@@ -79,22 +79,22 @@ async def test_seeds_and_repositories(db_session: AsyncSession) -> None:
 @pytest.mark.asyncio
 async def test_constraints_and_history_index(db_session: AsyncSession) -> None:
     session_id = await _seed(db_session)
-    await db_session.execute(
-        text(
-            "INSERT INTO attempts (id, student_id, topic_id, question_id, session_id, "
-            "answer, score, rubric_result) VALUES "
-            "(CAST(:id AS uuid), CAST(:s AS uuid), CAST(:t AS uuid), CAST(:q AS uuid), "
-            "CAST(:ses AS uuid), 'respuesta', 11, '[]'::jsonb)"
-        ),
-        {
-            "id": str(uuid4()),
-            "s": str(STUDENT),
-            "t": str(TOPIC),
-            "q": str(QUESTION),
-            "ses": str(session_id),
-        },
-    )
     with pytest.raises(IntegrityError):
+        await db_session.execute(
+            text(
+                "INSERT INTO attempts (id, student_id, topic_id, question_id, session_id, "
+                "answer, score, rubric_result) VALUES "
+                "(CAST(:id AS uuid), CAST(:s AS uuid), CAST(:t AS uuid), CAST(:q AS uuid), "
+                "CAST(:ses AS uuid), 'respuesta', 11, '[]'::jsonb)"
+            ),
+            {
+                "id": str(uuid4()),
+                "s": str(STUDENT),
+                "t": str(TOPIC),
+                "q": str(QUESTION),
+                "ses": str(session_id),
+            },
+        )
         await db_session.flush()
     await db_session.rollback()
 
@@ -126,7 +126,7 @@ async def test_migration_0004_is_reversible(db_engine: AsyncEngine) -> None:
     )
     async with db_engine.begin() as conn:
         await conn.execute(text(f"CREATE SCHEMA {schema}"))
-        await conn.execute(text(f"SET search_path TO {schema}"))
+        await conn.execute(text(f"SET search_path TO {schema}, public"))
         for statement in up:
             await conn.execute(text(statement))
         present = await conn.execute(
@@ -150,4 +150,4 @@ async def test_migration_0004_is_reversible(db_engine: AsyncEngine) -> None:
         )
         assert gone.scalars().all() == []
         await conn.execute(text("SET search_path TO public"))
-        await conn.execute(text(f"DROP SCHEMA {schema}"))
+        await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))

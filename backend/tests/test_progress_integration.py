@@ -48,6 +48,14 @@ async def test_progress_and_next_step_with_real_rows(db_session: AsyncSession) -
         ),
         {"q": str(QUESTION), "t": str(TOPIC), "r": str(RUBRIC)},
     )
+    await db_session.execute(
+        text(
+            "INSERT INTO mastery (student_id, topic_id, level, attempts_count) "
+            "VALUES (CAST(:s AS uuid), CAST(:t AS uuid), 0.31, 4) "
+            "ON CONFLICT (student_id, topic_id) DO NOTHING"
+        ),
+        {"s": str(STUDENT), "t": str(TOPIC)},
+    )
     session_id = uuid4()
     await db_session.execute(
         text(
@@ -86,7 +94,7 @@ async def test_progress_and_next_step_with_real_rows(db_session: AsyncSession) -
     elapsed = time.perf_counter() - start
 
     assert elapsed < 0.5
-    assert len(report.topics) == 2
+    assert len(report.topics) == 3
     assert report.weakest_topics[0].title == "JOINs"
     assert len(report.recent_attempts) == 3
     assert len(report.weekly) >= 1

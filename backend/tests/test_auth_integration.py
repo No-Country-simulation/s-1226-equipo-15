@@ -203,7 +203,7 @@ async def test_migration_up_and_down_is_reversible(db_engine: AsyncEngine) -> No
 
     async with db_engine.begin() as conn:
         await conn.execute(text(f"CREATE SCHEMA {schema}"))
-        await conn.execute(text(f"SET search_path TO {schema}"))
+        await conn.execute(text(f"SET search_path TO {schema}, public"))
         for statement in up:
             await conn.execute(text(statement))
         present = await conn.execute(
@@ -226,4 +226,4 @@ async def test_migration_up_and_down_is_reversible(db_engine: AsyncEngine) -> No
         )
         assert gone.scalar_one_or_none() is None
         await conn.execute(text("SET search_path TO public"))
-        await conn.execute(text(f"DROP SCHEMA {schema}"))
+        await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
