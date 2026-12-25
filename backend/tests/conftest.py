@@ -33,6 +33,8 @@ def sql_statements(sql: str) -> list[str]:
         line for line in sql.splitlines() if not line.strip().startswith("--")
     )
     statements = [part.strip() for part in without_comments.split(";") if part.strip()]
+    # SQLAlchemy text() interpreta ":0.6" dentro de JSON como parámetro enlazado;
+    # escapamos los dos puntos solo dentro de literales de cadena SQL.
     return [
         re.sub(r"'([^']*)'", lambda m: "'" + m.group(1).replace(":", r"\:") + "'", stmt)
         for stmt in statements
@@ -58,7 +60,6 @@ async def db_engine() -> AsyncEngine:
         "0002_rag_up.sql",
         "0003_mastery_up.sql",
         "0004_evaluation_up.sql",
-        "0005_attempt_idempotency_up.sql",
     ):
         for statement in sql_statements(
             (MIGRATIONS / name).read_text(encoding="utf-8")
@@ -67,7 +68,6 @@ async def db_engine() -> AsyncEngine:
                 await conn.execute(text(statement))
     yield engine
     for name in (
-        "0005_attempt_idempotency_down.sql",
         "0004_evaluation_down.sql",
         "0003_mastery_down.sql",
         "0002_rag_down.sql",
