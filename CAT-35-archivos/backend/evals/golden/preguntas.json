@@ -1,0 +1,92 @@
+{
+  "q1": {
+    "pregunta": "¿Qué cláusula limita las filas devueltas por un SELECT?",
+    "rubrica": [
+      {
+        "nombre": "exactitud",
+        "peso": 0.6,
+        "descripcion": "La respuesta identifica correctamente la cláusula o concepto SQL"
+      },
+      {
+        "nombre": "claridad",
+        "peso": 0.4,
+        "descripcion": "La explicación es comprensible y sin rodeos"
+      }
+    ]
+  },
+  "q2": {
+    "pregunta": "Explica con tus palabras para qué sirve SELECT DISTINCT.",
+    "rubrica": [
+      {
+        "nombre": "exactitud",
+        "peso": 0.6,
+        "descripcion": "La respuesta identifica correctamente la cláusula o concepto SQL"
+      },
+      {
+        "nombre": "claridad",
+        "peso": 0.4,
+        "descripcion": "La explicación es comprensible y sin rodeos"
+      }
+    ]
+  },
+  "q3": {
+    "pregunta": "Escribe una consulta que devuelva los pedidos con total mayor a 100.",
+    "rubrica": [
+      {
+        "nombre": "sintaxis",
+        "peso": 0.5,
+        "descripcion": "La consulta usa sintaxis SQL válida"
+      },
+      {
+        "nombre": "resultado",
+        "peso": 0.5,
+        "descripcion": "La consulta devuelve el conjunto esperado"
+      }
+    ]
+  },
+  "q4": {
+    "pregunta": "¿Qué operador combina dos condiciones que ambas deben cumplirse?",
+    "rubrica": [
+      {
+        "nombre": "exactitud",
+        "peso": 0.6,
+        "descripcion": "La respuesta identifica correctamente la cláusula o concepto SQL"
+      },
+      {
+        "nombre": "claridad",
+        "peso": 0.4,
+        "descripcion": "La explicación es comprensible y sin rodeos"
+      }
+    ]
+  },
+  "q5": {
+    "pregunta": "Escribe un INNER JOIN entre pedidos y clientes por cliente_id.",
+    "rubrica": [
+      {
+        "nombre": "sintaxis",
+        "peso": 0.5,
+        "descripcion": "La consulta usa sintaxis SQL válida"
+      },
+      {
+        "nombre": "resultado",
+        "peso": 0.5,
+        "descripcion": "La consulta devuelve el conjunto esperado"
+      }
+    ]
+  },
+  "q6": {
+    "pregunta": "¿Qué diferencia hay entre INNER JOIN y LEFT JOIN?",
+    "rubrica": [
+      {
+        "nombre": "exactitud",
+        "peso": 0.6,
+        "descripcion": "La respuesta identifica correctamente la cláusula o concepto SQL"
+      },
+      {
+        "nombre": "claridad",
+        "peso": 0.4,
+        "descripcion": "La explicación es comprensible y sin rodeos"
+      }
+    ]
+  }
+}
