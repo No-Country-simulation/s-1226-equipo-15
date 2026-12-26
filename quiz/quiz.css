@@ -1,0 +1,18 @@
+/* Hereda colores y tipografía de la app: funciona en tema claro y oscuro. */
+.quiz { max-width: 40rem; margin: 0 auto; padding: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+.quiz h2 { font-size: 1.35rem; }
+.quiz fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+.quiz .progress { display: block; }
+.quiz progress { display: block; width: 100%; }
+.quiz .option {
+  display: flex; gap: .75rem; align-items: center; min-height: 44px;
+  padding: .5rem .75rem; margin-bottom: .5rem;
+  border: 1px solid currentColor; border-radius: 6px; cursor: pointer;
+}
+.quiz .option:has(input:checked) { border-width: 3px; }
+.quiz textarea { display: block; box-sizing: border-box; width: 100%; font: inherit; font-size: 1rem; }
+.quiz button { min-height: 44px; padding: .5rem 1.25rem; font: inherit; cursor: pointer; }
+.quiz button:disabled { cursor: not-allowed; }
+.quiz :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+.quiz .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 30rem) { .quiz button { width: 100%; } }
