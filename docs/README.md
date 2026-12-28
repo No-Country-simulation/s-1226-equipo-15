@@ -16,6 +16,8 @@
 | `spike-ia.md` | Proveedor de IA, límites, fallback y salidas estructuradas (CAT-18) |
 | `evaluacion.md` | Rúbricas, preguntas e intentos (CAT-30) |
 | `evaluador.md` | Agente evaluador, prompt y fallback (CAT-32) |
+| `quiz_generator.md` | Generador de quizzes adaptados al nivel (CAT-31) |
+| `quizzes_api.md` | Endpoints de quizzes, intentos e idempotencia (CAT-33) |
 | `planificador.md` | Reglas de siguiente paso y motivos (CAT-37) |
 | `progreso.md` | Endpoints de progreso y siguiente paso (CAT-38) |
 

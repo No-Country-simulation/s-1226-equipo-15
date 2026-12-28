@@ -59,6 +59,7 @@ class AttemptRepository:
         rubric_result: list[object],
         feedback: str | None = None,
         error_type: str | None = None,
+        idempotency_key: str | None = None,
     ) -> Attempt:
         attempt = Attempt(
             student_id=student_id,
@@ -70,10 +71,22 @@ class AttemptRepository:
             feedback=feedback,
             rubric_result=rubric_result,
             error_type=error_type,
+            idempotency_key=idempotency_key,
         )
         self._session.add(attempt)
         await self._session.flush()
         return attempt
+
+    async def find_by_idempotency(
+        self, student_id: UUID, idempotency_key: str
+    ) -> Attempt | None:
+        result = await self._session.execute(
+            select(Attempt).where(
+                Attempt.student_id == student_id,
+                Attempt.idempotency_key == idempotency_key,
+            )
+        )
+        return result.scalar_one_or_none()
 
     async def list_history(
         self, student_id: UUID, topic_id: UUID, limit: int = 50

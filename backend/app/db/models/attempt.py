@@ -45,6 +45,7 @@ class Attempt(Base):
     feedback: Mapped[str | None] = mapped_column(Text)
     rubric_result: Mapped[list[object]] = mapped_column(JSON, nullable=False)
     error_type: Mapped[str | None] = mapped_column(String(80))
+    idempotency_key: Mapped[str | None] = mapped_column(String(100))
     status: Mapped[str] = mapped_column(String(20), default="pending")
     reviewed_by: Mapped[UUID | None] = mapped_column(UuidType)
     reviewed_score: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
