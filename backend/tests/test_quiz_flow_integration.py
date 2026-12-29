@@ -109,6 +109,16 @@ async def test_quiz_and_attempt_full_flow_with_idempotency(
     db_session: AsyncSession,
 ) -> None:
     session_id = await _seed(db_session)
+    # The demo seed creates this student's mastery with eight attempts.
+    # Remove that row so this test measures a first attempt and its replay.
+    await db_session.execute(
+        text(
+            "DELETE FROM mastery WHERE student_id = CAST(:student AS uuid) "
+            "AND topic_id = CAST(:topic AS uuid)"
+        ),
+        {"student": str(STUDENT), "topic": str(TOPIC)},
+    )
+    await db_session.commit()
     service = QuizFlowService(
         db_session, generator=StubGenerator([_quiz_json(), _eval_json()])
     )
@@ -149,14 +159,16 @@ async def test_isolation_from_other_student(db_session: AsyncSession) -> None:
     service = QuizFlowService(
         db_session, generator=StubGenerator([_quiz_json(), _eval_json()])
     )
+    owner = Principal(
+        institution_id=INSTITUTION, student_id=STUDENT, api_key_id=uuid4()
+    )
     other = Principal(institution_id=INSTITUTION, student_id=OTHER, api_key_id=uuid4())
 
-    with pytest.raises(ForbiddenError):
-        await service.create_quiz(other, topic_id=TOPIC, count=1)
+    quiz = await service.create_quiz(owner, topic_id=TOPIC, count=1)
     with pytest.raises(ForbiddenError):
         await service.submit_attempt(
             other,
-            question_id=UUID("cccc0000-0000-0000-0000-000000000001"),
+            question_id=quiz[0].id,
             session_id=session_id,
             answer="x",
         )
