@@ -1,0 +1,9 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "input_usd_per_million_tokens": 0.33,
+  "output_usd_per_million_tokens": 0.71,
+  "estimated_session_turns": 10,
+  "minimum_seconds_between_requests": 6.2,
+  "pricing_checked_on": "2026-12-23",
+  "pricing_source": "https://console.groq.com/docs/model/openai/gpt-oss-120b"
+}
