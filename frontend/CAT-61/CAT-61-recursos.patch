@@ -1,0 +1,490 @@
+diff --git a/frontend/src/app/(docente)/docente/recursos/_components/resource-form.tsx b/frontend/src/app/(docente)/docente/recursos/_components/resource-form.tsx
+new file mode 100644
+index 0000000..1a4742a
+--- /dev/null
++++ b/frontend/src/app/(docente)/docente/recursos/_components/resource-form.tsx
+@@ -0,0 +1,189 @@
++"use client";
++
++import { useState, type FormEvent, type ReactNode } from "react";
++import { ArrowUp } from "lucide-react";
++import { Button } from "@/components/ui/button";
++import { Card, CardContent, CardHeader } from "@/components/ui/card";
++import { Input } from "@/components/ui/input";
++import { cn } from "@/lib/utils";
++import type { Resource } from "./resource-library";
++import {
++  ALLOWED_EXTENSIONS,
++  MAX_TITLE_LENGTH,
++  validateResource,
++  type ResourceErrors,
++} from "./resource-validation";
++
++// Datos de ejemplo. Los temas coinciden con backend/seeds/002_mastery_demo.sql.
++const TOPICS = ["SELECT básico", "WHERE y filtros", "JOINs"];
++const GROUPS = ["Grupo A · SQL básico", "Grupo B · SQL básico"];
++const KINDS = [
++  { value: "study", label: "Estudio por tema" },
++  { value: "exam", label: "Evaluación / examen" },
++];
++const SELECT_CLASSES =
++  "h-10 w-full rounded-md border border-input bg-card px-2.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring";
++
++function ErrorText({ id, children }: { id: string; children?: ReactNode }) {
++  return children ? (
++    <p id={id} className="text-xs text-status-support-text">
++      {children}
++    </p>
++  ) : null;
++}
++
++interface ResourceFormProps {
++  onSave: (resource: Resource) => void;
++  onEdit: () => void;
++}
++
++export function ResourceForm({ onSave, onEdit }: ResourceFormProps) {
++  const [file, setFile] = useState<File | null>(null);
++  const [dragging, setDragging] = useState(false);
++  const [errors, setErrors] = useState<ResourceErrors>({});
++
++  function selectFile(next: File | null) {
++    setFile(next);
++    setErrors((current) => ({ ...current, file: undefined }));
++    onEdit();
++  }
++
++  function handleSubmit(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault();
++    const form = event.currentTarget;
++    const data = new FormData(form);
++    const title = String(data.get("title") ?? "").trim();
++    const topic = String(data.get("topic") ?? "");
++
++    const nextErrors = validateResource({ file, title, topic });
++    setErrors(nextErrors);
++
++    const firstInvalid = Object.keys(nextErrors)[0];
++    if (firstInvalid || !file) {
++      (form.elements.namedItem(firstInvalid ?? "file") as HTMLElement).focus();
++      return;
++    }
++
++    const isExam = data.get("kind") === "exam";
++    const extension = file.name.split(".").pop()?.toUpperCase() ?? "";
++    onSave({
++      id: crypto.randomUUID(),
++      badge: isExam ? "EX" : extension === "PPTX" ? "SL" : extension === "DOCX" ? "DOC" : "PDF",
++      title,
++      meta: `${topic} · ${extension}`,
++      tag: isExam ? "Examen" : "Estudio",
++    });
++    form.reset();
++    setFile(null);
++  }
++
++  return (
++    <Card>
++      <CardHeader>
++        <h2 className="text-base">Nuevo material</h2>
++        <p className="text-xs text-muted-foreground">
++          Vincula cada recurso al tema y actividad correctos.
++        </p>
++      </CardHeader>
++      <CardContent>
++        <form noValidate onSubmit={handleSubmit} onChange={onEdit} className="flex flex-col gap-3">
++          <fieldset className="grid grid-cols-2 gap-2">
++            <legend className="sr-only">Tipo de material</legend>
++            {KINDS.map((kind, index) => (
++              <label
++                key={kind.value}
++                className="cursor-pointer rounded-md bg-muted px-3 py-2 text-xs font-semibold text-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2"
++              >
++                <input type="radio" name="kind" value={kind.value} defaultChecked={index === 0} className="sr-only" />
++                {kind.label}
++              </label>
++            ))}
++          </fieldset>
++
++          <div className="flex flex-col gap-1">
++            <label
++              onDragOver={(e) => {
++                e.preventDefault();
++                setDragging(true);
++              }}
++              onDragLeave={(e) => {
++                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
++              }}
++              onDrop={(e) => {
++                e.preventDefault();
++                setDragging(false);
++                selectFile(e.dataTransfer.files[0] ?? null);
++              }}
++              className={cn(
++                "flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-brand-lavender bg-muted px-4 py-5 text-center has-focus-visible:ring-2 has-focus-visible:ring-ring",
++                dragging && "border-dashed bg-secondary",
++                errors.file && "border-destructive"
++              )}
++            >
++              <ArrowUp aria-hidden="true" className="size-5 text-primary" />
++              <span className="font-semibold break-all">
++                {file ? file.name : "Arrastra un archivo o selecciónalo"}
++              </span>
++              <span className="text-xs text-muted-foreground">
++                PDF, DOCX o presentación · hasta 25 MB
++              </span>
++              <input
++                name="file"
++                type="file"
++                accept={ALLOWED_EXTENSIONS.join(",")}
++                onChange={(e) => {
++                  selectFile(e.target.files?.[0] ?? null);
++                  e.target.value = ""; // permite volver a elegir el mismo archivo
++                }}
++                aria-invalid={Boolean(errors.file)}
++                aria-describedby={errors.file ? "file-error" : undefined}
++                className="sr-only"
++              />
++            </label>
++            <ErrorText id="file-error">{errors.file}</ErrorText>
++          </div>
++
++          <div className="flex flex-col gap-1">
++            <label htmlFor="title" className="text-xs font-semibold">Título del recurso</label>
++            <Input
++              id="title"
++              name="title"
++              placeholder="Ej. Guía de consultas SELECT"
++              maxLength={MAX_TITLE_LENGTH}
++              aria-invalid={Boolean(errors.title)}
++              aria-describedby={errors.title ? "title-error" : undefined}
++            />
++            <ErrorText id="title-error">{errors.title}</ErrorText>
++          </div>
++
++          <label className="flex flex-col gap-1 text-xs font-semibold">
++            Tema del temario
++            <select name="topic" className={SELECT_CLASSES}>
++              {TOPICS.map((topic) => (
++                <option key={topic}>{topic}</option>
++              ))}
++            </select>
++          </label>
++
++          <label className="flex flex-col gap-1 text-xs font-semibold">
++            Asignar a grupo
++            <select name="group" className={SELECT_CLASSES}>
++              {GROUPS.map((group) => (
++                <option key={group}>{group}</option>
++              ))}
++            </select>
++          </label>
++
++          <label className="flex items-center gap-2">
++            <input type="checkbox" name="visible" className="size-4 accent-primary" />
++            Visible para estudiantes
++          </label>
++
++          <Button type="submit" variant="warm" className="w-full justify-start">
++            Guardar recurso
++          </Button>
++        </form>
++      </CardContent>
++    </Card>
++  );
++}
+diff --git a/frontend/src/app/(docente)/docente/recursos/_components/resource-library.tsx b/frontend/src/app/(docente)/docente/recursos/_components/resource-library.tsx
+new file mode 100644
+index 0000000..8634b4e
+--- /dev/null
++++ b/frontend/src/app/(docente)/docente/recursos/_components/resource-library.tsx
+@@ -0,0 +1,106 @@
++"use client";
++
++import { useState } from "react";
++import { Ellipsis } from "lucide-react";
++import { Button } from "@/components/ui/button";
++import { Card, CardContent, CardHeader } from "@/components/ui/card";
++import { cn } from "@/lib/utils";
++
++export type ResourceTag = "Estudio" | "Examen" | "Actividad";
++
++export interface Resource {
++  id: string;
++  badge: string;
++  title: string;
++  meta: string;
++  tag: ResourceTag;
++}
++
++/** Datos de ejemplo de SQL básico (D15): todavía no hay endpoint de recursos. */
++export const INITIAL_RESOURCES: Resource[] = [
++  { id: "1", badge: "PDF", title: "Guía: consultas SELECT", meta: "SELECT básico · PDF · 8 páginas", tag: "Estudio" },
++  { id: "2", badge: "EX", title: "Evaluación de filtros", meta: "WHERE y filtros · 12 preguntas · 20 min", tag: "Examen" },
++  { id: "3", badge: "SL", title: "Resumen: JOINs", meta: "JOINs · Presentación · 14 diap.", tag: "Estudio" },
++  { id: "4", badge: "PDF", title: "Práctica de consultas", meta: "WHERE y filtros · PDF · 3 páginas", tag: "Actividad" },
++  { id: "5", badge: "EX", title: "Diagnóstico inicial", meta: "SELECT básico · 8 preguntas · 15 min", tag: "Examen" },
++];
++
++const TAG_CLASSES: Record<ResourceTag, string> = {
++  Estudio: "bg-secondary text-secondary-foreground",
++  Examen: "bg-status-medium-bg text-status-medium-text",
++  Actividad: "bg-status-good-bg text-status-good-text",
++};
++
++const PAGE_SIZE = 5;
++
++interface ResourceLibraryProps {
++  resources: Resource[];
++  onUnavailable: (action: string) => void;
++}
++
++export function ResourceLibrary({ resources, onUnavailable }: ResourceLibraryProps) {
++  const [filter, setFilter] = useState("");
++  const [showAll, setShowAll] = useState(false);
++
++  const matches = resources.filter((r) => !filter || r.tag === filter);
++  const visible = showAll ? matches : matches.slice(0, PAGE_SIZE);
++
++  return (
++    <Card>
++      <CardHeader>
++        <div className="flex items-center justify-between gap-2">
++          <h2 className="text-base">Biblioteca</h2>
++          <select
++            aria-label="Filtrar por tipo"
++            value={filter}
++            onChange={(e) => setFilter(e.target.value)}
++            className="h-8 rounded-md bg-secondary px-2 text-xs font-semibold text-secondary-foreground"
++          >
++            <option value="">Filtrar</option>
++            <option>Estudio</option>
++            <option>Examen</option>
++            <option>Actividad</option>
++          </select>
++        </div>
++        <p className="text-xs text-muted-foreground">Recursos de SQL básico · Grupo A</p>
++      </CardHeader>
++      <CardContent className="flex flex-col gap-3">
++        <ul className="flex flex-col gap-3">
++          {visible.map((resource) => (
++            <li key={resource.id} className="flex items-center gap-3">
++              <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-primary">
++                {resource.badge}
++              </span>
++              <div className="min-w-0 flex-1">
++                <p className="truncate font-semibold">{resource.title}</p>
++                <p className="truncate text-xs text-muted-foreground">{resource.meta}</p>
++              </div>
++              <span className={cn("rounded-pill px-2 py-0.5 text-xs font-medium", TAG_CLASSES[resource.tag])}>
++                {resource.tag}
++              </span>
++              <Button type="button" variant="ghost" size="icon-xs" aria-label={`Opciones de ${resource.title}`} onClick={() => onUnavailable("Opciones del recurso")}>
++                <Ellipsis />
++              </Button>
++            </li>
++          ))}
++        </ul>
++        {matches.length > PAGE_SIZE && showAll ? (
++          <Button type="button" variant="secondary" className="justify-start" onClick={() => setShowAll(false)}>
++            Ver menos
++          </Button>
++        ) : (
++          <Button
++            type="button"
++            variant="secondary"
++            className="justify-start"
++            onClick={() =>
++              matches.length > PAGE_SIZE ? setShowAll(true) : onUnavailable("Biblioteca completa")
++            }
++          >
++            Ver biblioteca completa
++          </Button>
++        )}
++      </CardContent>
++    </Card>
++  );
++}
+diff --git a/frontend/src/app/(docente)/docente/recursos/_components/resource-validation.test.ts b/frontend/src/app/(docente)/docente/recursos/_components/resource-validation.test.ts
+new file mode 100644
+index 0000000..ad1ea9e
+--- /dev/null
++++ b/frontend/src/app/(docente)/docente/recursos/_components/resource-validation.test.ts
+@@ -0,0 +1,43 @@
++import { describe, expect, it } from "vitest";
++import { MAX_FILE_BYTES, validateResource } from "./resource-validation";
++
++const valid = {
++  file: { name: "guia.pdf", size: 1024 },
++  title: "Guía de JOINs",
++  topic: "JOINs",
++};
++
++describe("validateResource", () => {
++  it("acepta un recurso válido", () => {
++    expect(validateResource(valid)).toEqual({});
++  });
++
++  it("exige archivo, título y tema", () => {
++    const errors = validateResource({ file: null, title: "   ", topic: "" });
++    expect(Object.keys(errors)).toEqual(["file", "title", "topic"]);
++  });
++
++  it("admite PDF, DOCX y PPTX sin distinguir mayúsculas", () => {
++    for (const name of ["a.PDF", "a.docx", "a.Pptx"]) {
++      expect(validateResource({ ...valid, file: { name, size: 1 } })).toEqual({});
++    }
++  });
++
++  it("rechaza otros formatos", () => {
++    const file = { name: "virus.pdf.exe", size: 1 };
++    expect(validateResource({ ...valid, file }).file).toContain("Formato");
++  });
++
++  it("aplica el límite de 25 MB y rechaza archivos vacíos", () => {
++    const check = (size: number) =>
++      validateResource({ ...valid, file: { name: "a.pdf", size } }).file;
++    expect(check(MAX_FILE_BYTES)).toBeUndefined();
++    expect(check(MAX_FILE_BYTES + 1)).toContain("25 MB");
++    expect(check(0)).toContain("vacío");
++  });
++
++  it("limita el título a 200 caracteres", () => {
++    expect(validateResource({ ...valid, title: "a".repeat(200) })).toEqual({});
++    expect(validateResource({ ...valid, title: "a".repeat(201) }).title).toBeDefined();
++  });
++});
+diff --git a/frontend/src/app/(docente)/docente/recursos/_components/resource-validation.ts b/frontend/src/app/(docente)/docente/recursos/_components/resource-validation.ts
+new file mode 100644
+index 0000000..23bb547
+--- /dev/null
++++ b/frontend/src/app/(docente)/docente/recursos/_components/resource-validation.ts
+@@ -0,0 +1,39 @@
++/** Límites de la ingesta de material (D16, docs/modelo-datos.dbml). */
++export const MAX_FILE_BYTES = 25 * 1024 * 1024;
++export const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".pptx"];
++export const MAX_TITLE_LENGTH = 200;
++
++export interface ResourceDraft {
++  file: { name: string; size: number } | null;
++  title: string;
++  topic: string;
++}
++
++export type ResourceErrors = Partial<Record<keyof ResourceDraft, string>>;
++
++export function validateResource({ file, title, topic }: ResourceDraft): ResourceErrors {
++  const errors: ResourceErrors = {};
++
++  if (!file) {
++    errors.file = "Selecciona un archivo.";
++  } else if (!ALLOWED_EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext))) {
++    errors.file = "Formato no admitido. Usa PDF, DOCX o PPTX.";
++  } else if (file.size === 0) {
++    errors.file = "El archivo está vacío.";
++  } else if (file.size > MAX_FILE_BYTES) {
++    errors.file = "El archivo supera los 25 MB.";
++  }
++
++  const trimmedTitle = title.trim();
++  if (!trimmedTitle) {
++    errors.title = "Escribe un título.";
++  } else if (trimmedTitle.length > MAX_TITLE_LENGTH) {
++    errors.title = `El título admite hasta ${MAX_TITLE_LENGTH} caracteres.`;
++  }
++
++  if (!topic) {
++    errors.topic = "Elige un tema.";
++  }
++
++  return errors;
++}
+diff --git a/frontend/src/app/(docente)/docente/recursos/_components/resource-workspace.tsx b/frontend/src/app/(docente)/docente/recursos/_components/resource-workspace.tsx
+new file mode 100644
+index 0000000..60899fa
+--- /dev/null
++++ b/frontend/src/app/(docente)/docente/recursos/_components/resource-workspace.tsx
+@@ -0,0 +1,68 @@
++"use client";
++
++import { useState } from "react";
++import { Check } from "lucide-react";
++import { Button } from "@/components/ui/button";
++import { Card } from "@/components/ui/card";
++import { ResourceForm } from "./resource-form";
++import { INITIAL_RESOURCES, ResourceLibrary, type Resource } from "./resource-library";
++
++export function ResourceWorkspace() {
++  const [resources, setResources] = useState<Resource[]>(INITIAL_RESOURCES);
++  const [notice, setNotice] = useState("");
++
++  const unavailable = (action: string) =>
++    setNotice(`${action}: aún no está disponible en esta demostración.`);
++
++  return (
++    <div className="mx-auto flex w-full max-w-[1140px] flex-col gap-4">
++      <header className="flex flex-wrap items-start justify-between gap-3">
++        <div className="flex flex-col gap-1">
++          <h1 className="text-2xl text-foreground">Recursos de aprendizaje</h1>
++          <p className="text-muted-foreground">
++            Carga y organiza materiales para estudiar por tema o evaluar avances.
++          </p>
++        </div>
++        <Button type="button" variant="warm" onClick={() => unavailable("Compartir recurso")}>
++          Compartir recurso
++        </Button>
++      </header>
++
++      <p role="status" className="text-status-good-text">
++        {notice}
++      </p>
++
++      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
++        <ResourceForm
++          onEdit={() => setNotice("")}
++          onSave={(resource) => {
++            setResources((current) => [resource, ...current]);
++            setNotice(
++              "Recurso añadido a la lista. Es una demostración: el archivo no se sube y se pierde al recargar."
++            );
++          }}
++        />
++        <ResourceLibrary resources={resources} onUnavailable={unavailable} />
++      </div>
++
++      <Card className="flex-row items-center gap-3 px-4">
++        <Check aria-hidden="true" className="size-5 shrink-0 text-status-good" />
++        <p>
++          Incluye una instrucción breve y un objetivo de aprendizaje en cada material para
++          que el grupo sepa cómo utilizarlo.
++        </p>
++      </Card>
++
++      <Card className="gap-1 px-4">
++        <div className="flex flex-wrap items-baseline justify-between gap-2">
++          <h2 className="text-base">Mantén tu biblioteca ordenada</h2>
++          <span className="text-xs text-primary">Por tema · tipo · grupo</span>
++        </div>
++        <p className="text-muted-foreground">
++          Etiqueta cada recurso al guardarlo para encontrarlo rápido y asignarlo al grupo
++          correcto.
++        </p>
++      </Card>
++    </div>
++  );
++}
+diff --git a/frontend/src/app/(docente)/docente/recursos/page.tsx b/frontend/src/app/(docente)/docente/recursos/page.tsx
+index 38a2f2e..916df31 100644
+--- a/frontend/src/app/(docente)/docente/recursos/page.tsx
++++ b/frontend/src/app/(docente)/docente/recursos/page.tsx
+@@ -1,7 +1,5 @@
++import { ResourceWorkspace } from "./_components/resource-workspace";
++
+ export default function TeacherResourcesPage() {
+-  return (
+-    <h1 className="font-heading text-2xl font-semibold text-foreground">
+-      Recursos de aprendizaje
+-    </h1>
+-  );
++  return <ResourceWorkspace />;
+ }
