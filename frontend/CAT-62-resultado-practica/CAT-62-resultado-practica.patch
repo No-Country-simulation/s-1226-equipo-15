@@ -1,0 +1,276 @@
+diff --git a/frontend/src/app/(estudiante)/estudiante/resultado/page.test.tsx b/frontend/src/app/(estudiante)/estudiante/resultado/page.test.tsx
+new file mode 100644
+index 0000000..b83463f
+--- /dev/null
++++ b/frontend/src/app/(estudiante)/estudiante/resultado/page.test.tsx
+@@ -0,0 +1,33 @@
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++import StudentResultPage from "./page";
++
++describe("Resultado de práctica", () => {
++  const html = renderToStaticMarkup(<StudentResultPage />);
++
++  it("muestra los bloques del frame 06", () => {
++    for (const text of [
++      "Resultado de demostración",
++      "7 / 10",
++      "Tu comprensión por concepto",
++      "Siguiente recomendación",
++      "Siguiente sesión",
++      "Contenido y evaluación del docente",
++      "Continúa con Agrupaciones",
++      "Tus resultados recientes",
++    ]) {
++      expect(html).toContain(text);
++    }
++  });
++
++  it("enlaza las acciones con vistas existentes", () => {
++    const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
++
++    expect(links).toEqual([
++      "/estudiante/temas",
++      "/estudiante/progreso",
++      "/estudiante/progreso",
++      "/estudiante/temas",
++    ]);
++  });
++});
+diff --git a/frontend/src/app/(estudiante)/estudiante/resultado/page.tsx b/frontend/src/app/(estudiante)/estudiante/resultado/page.tsx
+index 701f097..2be2311 100644
+--- a/frontend/src/app/(estudiante)/estudiante/resultado/page.tsx
++++ b/frontend/src/app/(estudiante)/estudiante/resultado/page.tsx
+@@ -1,7 +1,229 @@
++import Link from "next/link";
++import { Check, Info, RotateCcw, Sparkle } from "lucide-react";
++import { buttonVariants } from "@/components/ui/button";
++import { Card } from "@/components/ui/card";
++
++// Datos de ejemplo (frame 06), adaptados a SQL básico según la decisión D15.
++const CONCEPTS = [
++  {
++    name: "Selección de columnas",
++    detail: "Reconoces qué columnas pedir.",
++    status: "Buen avance",
++    mastered: true,
++  },
++  {
++    name: "Filtrado de filas",
++    detail: "Explicas cómo filtrar con WHERE.",
++    status: "Comprendido",
++    mastered: true,
++  },
++  {
++    name: "Agrupación",
++    detail: "Practica cuándo agrupar con GROUP BY.",
++    status: "Para reforzar",
++    mastered: false,
++  },
++];
++
++const RECENT_RESULTS = [
++  {
++    title: "Práctica de demostración",
++    detail: "Tutor IA · Filtros y agrupación · 7/10",
++    tag: "Ejemplo",
++    tagClass: "bg-secondary text-secondary-foreground",
++  },
++  {
++    title: "Filtros y agrupación",
++    detail: "Evaluación · 6,8 / 10",
++    tag: "12 feb",
++    tagClass: "bg-status-medium-bg text-status-medium-text",
++  },
++  {
++    title: "Ordenar resultados",
++    detail: "Evaluación · 5,5 / 10",
++    tag: "29 ene",
++    tagClass: "bg-status-medium-bg text-status-medium-text",
++  },
++];
++
++const OUTLINE_BUTTON = buttonVariants({
++  variant: "outline",
++  size: "lg",
++  className: "border-brand-lavender!",
++});
++
++const EYEBROW = "text-xs font-semibold text-primary uppercase";
++
+ export default function StudentResultPage() {
+   return (
+-    <h1 className="font-heading text-2xl font-semibold text-foreground">
+-      Resultado de práctica
+-    </h1>
++    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
++      <header className="flex flex-wrap items-start justify-between gap-3">
++        <div className="flex flex-col gap-1">
++          <h1 className="font-heading text-2xl font-semibold text-foreground">
++            Resultado de práctica
++          </h1>
++          <p className="text-sm text-muted-foreground">
++            Revisa lo que ya dominas y el siguiente paso sugerido por tu Tutor
++            IA.
++          </p>
++        </div>
++        <p className="flex w-full items-center gap-2 rounded-pill bg-status-medium-bg px-3 py-1.5 text-xs font-medium text-status-medium-text sm:w-96">
++          <Info aria-hidden="true" className="size-3.5" />
++          Resultado de demostración
++        </p>
++      </header>
++
++      <section
++        aria-label="Resumen del resultado"
++        className="grid gap-4 rounded-xl border border-brand-lavender bg-secondary p-5 md:grid-cols-[3fr_2fr]"
++      >
++        <div className="flex flex-col gap-1">
++          <p className={EYEBROW}>Resultado de ejemplo</p>
++          <p className="font-heading text-3xl font-semibold">7 / 10</p>
++          <p className="text-xs text-muted-foreground">
++            Práctica guiada · Filtros y agrupación
++          </p>
++        </div>
++        <div className="flex flex-col gap-2">
++          <h2 className="font-heading text-xl font-semibold">
++            Buen avance, Sofía
++          </h2>
++          <p className="text-sm">
++            Identificaste cómo filtrar filas. Conviene repasar cuándo agrupar
++            los resultados.
++          </p>
++        </div>
++      </section>
++
++      <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
++        <Card className="gap-3 px-4">
++          <h2 className="font-heading text-base font-semibold">
++            Tu comprensión por concepto
++          </h2>
++          <ul className="flex flex-col gap-3">
++            {CONCEPTS.map(({ name, detail, status, mastered }) => {
++              const Icon = mastered ? Check : RotateCcw;
++              const tone = mastered
++                ? "bg-status-good-bg text-status-good-text"
++                : "bg-status-medium-bg text-status-medium-text";
++              return (
++                <li
++                  key={name}
++                  className="grid grid-cols-[auto_1fr] items-center gap-3 rounded-xl border border-border p-3 sm:grid-cols-[auto_1fr_1fr]"
++                >
++                  <span
++                    aria-hidden="true"
++                    className={`flex size-8 items-center justify-center rounded-lg ${tone}`}
++                  >
++                    <Icon className="size-4" />
++                  </span>
++                  <div>
++                    <p className="font-medium">{name}</p>
++                    <p className="text-xs text-muted-foreground">{detail}</p>
++                  </div>
++                  <p
++                    className={`col-start-2 rounded-pill px-3 py-1 text-xs font-medium sm:col-start-3 sm:self-start ${tone}`}
++                  >
++                    {status}
++                  </p>
++                </li>
++              );
++            })}
++          </ul>
++          <p className="flex items-start gap-2 rounded-xl bg-muted p-3 text-xs">
++            <Sparkle
++              aria-hidden="true"
++              className="mt-0.5 size-3 shrink-0 fill-current"
++            />
++            Lo hiciste bien al filtrar las filas con WHERE. Ahora fíjate en cómo
++            cambia el resultado al agruparlas.
++          </p>
++        </Card>
++
++        <aside
++          aria-labelledby="next-recommendation"
++          className="flex flex-col items-start gap-3 rounded-xl bg-muted p-4"
++        >
++          <p className={EYEBROW}>Siguiente recomendación</p>
++          <h2
++            id="next-recommendation"
++            className="font-heading text-base font-semibold"
++          >
++            Repasar agrupaciones
++          </h2>
++          <p className="text-xs text-muted-foreground">
++            Practica con dos ejemplos cotidianos antes de continuar con la
++            siguiente lección.
++          </p>
++          <div className="w-full rounded-lg border border-border bg-card p-3 text-xs">
++            <p className={EYEBROW}>Tu progreso se actualiza</p>
++            <p>
++              Este resultado se añadirá a tu historial de práctica y tu docente
++              podrá revisarlo para acompañarte.
++            </p>
++          </div>
++          <Link
++            href="/estudiante/temas"
++            className={buttonVariants({ variant: "warm", size: "lg" })}
++          >
++            Practicar otra pregunta
++          </Link>
++          <Link href="/estudiante/progreso" className={OUTLINE_BUTTON}>
++            Ver mi progreso
++          </Link>
++        </aside>
++      </div>
++
++      <Card className="flex-row flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-xs">
++        <p className="font-semibold text-primary">Siguiente sesión</p>
++        <p className="font-medium">
++          Filtrado ✓ → Agrupación · 3 de 5 lecciones
++        </p>
++        <p className="ml-auto text-muted-foreground">Datos de ejemplo</p>
++      </Card>
++
++      <Card className="items-start gap-2 px-4">
++        <div>
++          <h2 className="text-sm font-semibold">
++            Contenido y evaluación del docente
++          </h2>
++          <p className="text-xs text-muted-foreground">
++            El Tutor IA registra cómo respondes y actualiza tu progreso para que
++            tu docente pueda acompañarte.
++          </p>
++        </div>
++        <Link href="/estudiante/progreso" className={OUTLINE_BUTTON}>
++          Volver a mi progreso
++        </Link>
++      </Card>
++
++      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted p-4">
++        <div>
++          <h2 className="text-sm font-semibold">Continúa con Agrupaciones</h2>
++          <p className="text-xs text-muted-foreground">
++            Lección siguiente del temario de SQL básico organizado por tu
++            docente.
++          </p>
++        </div>
++        <Link href="/estudiante/temas" className={OUTLINE_BUTTON}>
++          Ver temario
++        </Link>
++      </section>
++
++      <Card className="gap-2 px-3 py-3">
++        <h2 className="text-sm font-semibold">Tus resultados recientes</h2>
++        <ul className="grid gap-3 md:grid-cols-3">
++          {RECENT_RESULTS.map(({ title, detail, tag, tagClass }) => (
++            <li key={title} className="rounded-lg bg-muted p-2 text-xs">
++              <p className="font-semibold">{title}</p>
++              <p className="text-muted-foreground">{detail}</p>
++              <p className={`mt-1 rounded-pill px-2 py-0.5 ${tagClass}`}>
++                {tag}
++              </p>
++            </li>
++          ))}
++        </ul>
++      </Card>
++    </div>
+   );
+ }
