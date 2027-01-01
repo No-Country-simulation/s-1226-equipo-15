@@ -1,0 +1,328 @@
+diff --git a/frontend/src/app/(estudiante)/estudiante/temas/_components/continue-button.tsx b/frontend/src/app/(estudiante)/estudiante/temas/_components/continue-button.tsx
+new file mode 100644
+index 0000000..18f73bf
+--- /dev/null
++++ b/frontend/src/app/(estudiante)/estudiante/temas/_components/continue-button.tsx
+@@ -0,0 +1,26 @@
++"use client";
++
++import { useState } from "react";
++import { Button } from "@/components/ui/button";
++
++export function ContinueButton() {
++  const [clicked, setClicked] = useState(false);
++
++  return (
++    <>
++      <Button
++        type="button"
++        variant="outline"
++        size="lg"
++        onClick={() => setClicked(true)}
++      >
++        Continuar con el tema
++      </Button>
++      <p role="status" className="w-full text-xs text-muted-foreground empty:hidden">
++        {clicked
++          ? "La siguiente lección todavía no está disponible en esta demostración."
++          : ""}
++      </p>
++    </>
++  );
++}
+diff --git a/frontend/src/app/(estudiante)/estudiante/temas/page.test.tsx b/frontend/src/app/(estudiante)/estudiante/temas/page.test.tsx
+new file mode 100644
+index 0000000..cad8ab6
+--- /dev/null
++++ b/frontend/src/app/(estudiante)/estudiante/temas/page.test.tsx
+@@ -0,0 +1,37 @@
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++import StudentTopicsPage from "./page";
++
++describe("Estudiar un tema", () => {
++  const html = renderToStaticMarkup(<StudentTopicsPage />);
++
++  it("muestra los bloques del frame 04", () => {
++    for (const text of [
++      "Estudiar un tema",
++      "Temario de tu docente",
++      "Lección 2",
++      "Ejemplo cotidiano",
++      "Practicar con Tutor IA",
++      "Continuar con el tema",
++      "Materiales de tu docente",
++      "Pedir un ejemplo",
++    ]) {
++      expect(html).toContain(text);
++    }
++  });
++
++  it("marca una sola lección en curso", () => {
++    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
++  });
++
++  it("calcula el avance a partir del temario", () => {
++    expect(html).toMatch(/aria-valuemax="4" aria-valuenow="1"/);
++    expect(html).toContain("width:25%");
++  });
++
++  it("enlaza las acciones de práctica con el Tutor IA", () => {
++    const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
++
++    expect(links).toEqual(Array(4).fill("/estudiante/tutor"));
++  });
++});
+diff --git a/frontend/src/app/(estudiante)/estudiante/temas/page.tsx b/frontend/src/app/(estudiante)/estudiante/temas/page.tsx
+index 2353ec5..075a867 100644
+--- a/frontend/src/app/(estudiante)/estudiante/temas/page.tsx
++++ b/frontend/src/app/(estudiante)/estudiante/temas/page.tsx
+@@ -1,7 +1,245 @@
++import Link from "next/link";
++import { Check } from "lucide-react";
++import { buttonVariants } from "@/components/ui/button";
++import { Card } from "@/components/ui/card";
++import { cn } from "@/lib/utils";
++import { ContinueButton } from "./_components/continue-button";
++
++// Datos de ejemplo (frame 04), adaptados a SQL básico según la decisión D15.
++const LESSONS = [
++  { title: "SELECT y filtros", status: "Completado" },
++  { title: "JOIN entre tablas", status: "Estudiando" },
++  { title: "Agrupar con GROUP BY", status: "Siguiente" },
++  { title: "Subconsultas", status: "Después" },
++] as const;
++
++const COMPLETED = LESSONS.filter((l) => l.status === "Completado").length;
++
++const EXAMPLE = [
++  { term: "clientes", detail: "tabla de partida" },
++  { term: "cliente_id", detail: "relaciona las filas" },
++  { term: "pedidos", detail: "aporta cada compra" },
++];
++
++const MATERIALS = [
++  { title: "Guía: Consultas y relaciones", detail: "PDF · 8 páginas" },
++  { title: "Práctica de laboratorio", detail: "PDF · 3 páginas" },
++];
++
++const QUESTIONS = ["¿Qué filas devuelve un JOIN?", "¿Qué columna las relaciona?"];
++
++const EYEBROW = "text-xs font-semibold text-primary uppercase";
++
+ export default function StudentTopicsPage() {
+   return (
+-    <h1 className="font-heading text-2xl font-semibold text-foreground">
+-      Estudiar un tema
+-    </h1>
++    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
++      <header className="flex flex-wrap items-start justify-between gap-3">
++        <div className="flex max-w-sm flex-col gap-1">
++          <h1 className="font-heading text-2xl font-semibold text-foreground">
++            Estudiar un tema
++          </h1>
++          <p className="text-sm text-muted-foreground">
++            Sigue el temario organizado por Laura Méndez. El Tutor IA refuerza
++            cada lección a tu ritmo.
++          </p>
++        </div>
++        <p className="w-full rounded-pill bg-secondary px-3 py-1.5 text-xs font-medium text-primary sm:w-80">
++          Temario docente / SQL básico · Unidad 2
++        </p>
++      </header>
++
++      <Card className="gap-2 px-3">
++        <div className="flex flex-wrap items-baseline justify-between gap-2">
++          <h2 className="text-base">Consultas y relaciones</h2>
++          <p className="text-xs font-medium text-primary">
++            {COMPLETED} de {LESSONS.length} lecciones completadas
++          </p>
++        </div>
++        <div
++          role="progressbar"
++          aria-label="Avance de la unidad"
++          aria-valuemin={0}
++          aria-valuemax={LESSONS.length}
++          aria-valuenow={COMPLETED}
++          className="h-1.5 overflow-hidden rounded-pill bg-muted"
++        >
++          <div
++            className="h-full rounded-pill bg-brand-lavender"
++            style={{ width: `${(COMPLETED / LESSONS.length) * 100}%` }}
++          />
++        </div>
++      </Card>
++
++      <div className="grid items-start gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
++        <Card className="gap-2 px-2">
++          <h2 className={cn(EYEBROW, "px-1")}>Temario de tu docente</h2>
++          <ol className="flex flex-col gap-1">
++            {LESSONS.map(({ title, status }, index) => {
++              const done = status === "Completado";
++              const current = status === "Estudiando";
++
++              return (
++                <li
++                  key={title}
++                  aria-current={current ? "step" : undefined}
++                  className={cn(
++                    "flex items-center gap-2 rounded-lg p-2",
++                    current && "bg-secondary",
++                  )}
++                >
++                  <span
++                    aria-hidden="true"
++                    className={cn(
++                      "flex size-7 shrink-0 items-center justify-center rounded-md border bg-card text-xs font-semibold text-primary",
++                      done &&
++                        "border-status-good bg-status-good-bg text-status-good-text",
++                    )}
++                  >
++                    {done ? (
++                      <Check className="size-4" />
++                    ) : (
++                      String(index + 1).padStart(2, "0")
++                    )}
++                  </span>
++                  <span className="flex min-w-0 flex-col text-xs">
++                    <span className="font-semibold">{title}</span>
++                    <span
++                      className={cn(
++                        "text-muted-foreground",
++                        done && "text-status-good-text",
++                        current && "text-primary",
++                      )}
++                    >
++                      {status}
++                    </span>
++                  </span>
++                </li>
++              );
++            })}
++          </ol>
++        </Card>
++
++        <Card className="gap-3 px-3">
++          <p className={EYEBROW}>Lección 2 · En progreso</p>
++          <h2 className="text-xl">¿Cómo se combinan dos tablas?</h2>
++          <p className="text-xs text-muted-foreground">
++            Un JOIN combina filas de dos tablas a partir de una condición, que
++            se escribe después de ON. Normalmente compara una columna que ambas
++            tablas tienen en común.
++          </p>
++
++          <div className="rounded-lg bg-muted p-3 text-xs">
++            <h3 className="font-sans text-primary">INNER JOIN ≠ LEFT JOIN</h3>
++            <p>
++              INNER JOIN devuelve solo las coincidencias; LEFT JOIN conserva
++              además todas las filas de la tabla izquierda.
++            </p>
++          </div>
++
++          <div className="flex flex-col gap-2 rounded-xl border border-brand-lavender bg-secondary p-2">
++            <h3 className={cn(EYEBROW, "font-sans")}>
++              Ejemplo cotidiano · Tienda en línea
++            </h3>
++            <ul className="grid gap-2 sm:grid-cols-3">
++              {EXAMPLE.map(({ term, detail }) => (
++                <li key={term} className="rounded-lg bg-card p-2 text-xs">
++                  <p className="font-semibold">{term}</p>
++                  <p className="text-muted-foreground">{detail}</p>
++                </li>
++              ))}
++            </ul>
++          </div>
++
++          <p className="text-xs text-muted-foreground">
++            Idea clave: la condición de ON decide qué pedido corresponde a cada
++            cliente.
++          </p>
++        </Card>
++      </div>
++
++      <Card className="flex-row flex-wrap items-center justify-between gap-3 px-3">
++        <div>
++          <h2 className="text-sm">
++            ¿Qué ocurre con un cliente sin pedidos al usar INNER JOIN?
++          </h2>
++          <p className="text-xs text-muted-foreground">
++            Responde con tus palabras o practica con el Tutor IA.
++          </p>
++        </div>
++        <div className="flex flex-wrap gap-2">
++          <Link
++            href="/estudiante/tutor"
++            className={buttonVariants({ variant: "warm", size: "lg" })}
++          >
++            Practicar con Tutor IA
++          </Link>
++          <ContinueButton />
++        </div>
++      </Card>
++
++      <Card className="gap-2 px-3">
++        <div>
++          <h2 className="text-sm">Materiales de tu docente</h2>
++          <p className="text-xs text-muted-foreground">
++            Recursos de la unidad que estás estudiando. En esta demostración los
++            archivos no se pueden abrir.
++          </p>
++        </div>
++        <ul className="grid gap-2 sm:grid-cols-2">
++          {MATERIALS.map(({ title, detail }) => (
++            <li
++              key={title}
++              className="flex items-center gap-3 rounded-lg bg-muted p-2 text-xs"
++            >
++              <span
++                aria-hidden="true"
++                className="flex size-8 shrink-0 items-center justify-center rounded-md bg-card font-semibold text-primary"
++              >
++                PDF
++              </span>
++              <div className="min-w-0">
++                <p className="font-semibold">{title}</p>
++                <p className="text-muted-foreground">{detail}</p>
++              </div>
++            </li>
++          ))}
++        </ul>
++      </Card>
++
++      <section
++        aria-labelledby="check-understanding"
++        className="flex flex-col gap-2 rounded-xl border border-brand-lavender bg-secondary p-3"
++      >
++        <div className="flex flex-wrap items-center justify-between gap-3">
++          <div>
++            <h2 id="check-understanding" className="text-sm">
++              ¿Quieres comprobar que entendiste la diferencia?
++            </h2>
++            <p className="text-xs text-muted-foreground">
++              Pídele al Tutor IA otro ejemplo del mismo contenido que compartió
++              tu docente.
++            </p>
++          </div>
++          <Link
++            href="/estudiante/tutor"
++            className={buttonVariants({ variant: "warm", size: "lg" })}
++          >
++            Pedir un ejemplo
++          </Link>
++        </div>
++        <ul className="grid gap-2 sm:grid-cols-2">
++          {QUESTIONS.map((question) => (
++            <li key={question}>
++              <Link
++                href="/estudiante/tutor"
++                className="block rounded-lg border border-brand-lavender bg-card px-3 py-2 text-xs font-medium text-primary outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
++              >
++                {question}
++              </Link>
++            </li>
++          ))}
++        </ul>
++      </section>
++    </div>
+   );
+ }
